@@ -46,7 +46,7 @@ func CheckCartoonRatingByID(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": rating})
 }
 
-// DELETE /bookshelf/follows/:memberID/:cartoonID
+// DELETE /cartoon/ratingDEL/:mem4RatingID/:toon4RatingID
 func DeleteRating(c *gin.Context) {
 	idMember := c.Param("mem4RatingID")
 	idCartoon := c.Param("toon4RatingID")
@@ -58,34 +58,28 @@ func DeleteRating(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": idMember})
 }
 
+// respondTopRating returns the cartoon ID at the given place (0 = highest) when
+// cartoons are ordered by their number of ratings.
+func respondTopRating(c *gin.Context, offset int) {
+	var ratings entity.Rating
+	if err := entity.DB().Raw("SELECT cartoon_id FROM ratings GROUP BY cartoon_id HAVING COUNT(*) > 0 ORDER BY COUNT(*) DESC LIMIT 1 OFFSET ?", offset).Find(&ratings).Error; err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": ratings})
+}
 
-
-
-
-
-
-
+// GET /cartoon/rating
 func GetCartoonRating1stID(c *gin.Context) {
-	var ratings entity.Rating
-	if err := entity.DB().Raw("SELECT cartoon_id FROM ratings GROUP BY cartoon_id HAVING COUNT(*) > 0 ORDER BY COUNT(*) DESC LIMIT 1 OFFSET 0").Find(&ratings).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{"data": ratings})
+	respondTopRating(c, 0)
 }
+
+// GET /cartoon/ratings2nd
 func GetCartoonRating2ndID(c *gin.Context) {
-	var ratings entity.Rating
-	if err := entity.DB().Raw("SELECT cartoon_id FROM ratings GROUP BY cartoon_id HAVING COUNT(*) > 0 ORDER BY COUNT(*) DESC LIMIT 1 OFFSET 1").Find(&ratings).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{"data": ratings})
+	respondTopRating(c, 1)
 }
+
+// GET /cartoon/ratings3th
 func GetCartoonRating3thID(c *gin.Context) {
-	var ratings entity.Rating
-	if err := entity.DB().Raw("SELECT cartoon_id FROM ratings GROUP BY cartoon_id HAVING COUNT(*) > 0 ORDER BY COUNT(*) DESC LIMIT 1 OFFSET 2").Find(&ratings).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{"data": ratings})
+	respondTopRating(c, 2)
 }

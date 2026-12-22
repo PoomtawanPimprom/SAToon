@@ -1,137 +1,91 @@
-import React, { useState, useEffect } from 'react';
-import { Layout, Input, Button, Divider, Card, Form, message } from 'antd';
+import { useState, useEffect } from "react";
+import { Layout, Input, Button, Divider, Card, Form, message } from "antd";
 import "./comment.css";
+import { useCurrentMember } from "../../../hooks/useCurrentMember";
+import { Comment, Member } from "../../../interfaces/models";
+import { CommentPayload } from "../../../interfaces/payloads";
+import {
+  createComment,
+  getCommentsByEpisode,
+} from "../../../services/https/comments";
+import { getMembers } from "../../../services/https/members";
+import { getSelectedEpisodeId } from "../../../utils/session";
 
-import { GetUsersByUsernameAPI, } from '../../../services/https';
-import { CreateComment,GetComment,GetUsernameByMemberID } from '../../../services/https/Comment/comment';
-import { CommentInterface } from '../../../interfaces/IComment';
-import Cookies from 'js-cookie';
-
-
-
-const { Header, Content } = Layout;
+const { Content } = Layout;
 const { TextArea } = Input;
-
-interface UsersInterface {
-  ID?: number;
-  Username?: string;
-  Password?:	string;
-	Email?:	string;
-  Coins?: Number;
-}
-
-
-
-
 
 function CommentPage() {
   const [form] = Form.useForm();
-  const [messageApi, contextHolder] = message.useMessage();
-  const [member, setMember] = useState<UsersInterface | undefined>(undefined);
-  const [comment_username, setUsername] = useState('');
-  const id = Cookies.get('ID_ep');
-  console.log(id)
- 
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.src = '../styles/header';
-    script.async = true;
-    console.log(username)
-    GetUsersByUsername();
-
-  }, []);
+  // Its context holder is not rendered, so messageApi toasts never appear;
+  // only the static message.success below is visible.
+  const [messageApi] = message.useMessage();
+  const member = useCurrentMember();
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
+  const episodeId = getSelectedEpisodeId();
 
   useEffect(() => {
-    if (member?.ID) {
-      Get_Comments(id);
-      Get_Username(member.ID);
-
-      console.log(Mention);
+    if (!member?.ID) {
+      return;
     }
-  }, [member]);
+    const loadComments = async () => {
+      const result = await getCommentsByEpisode(episodeId);
+      if (result) {
+        setComments(result);
+      }
+    };
+    const loadMembers = async () => {
+      const result = await getMembers();
+      if (result) {
+        setMembers(result);
+      }
+    };
+    loadComments();
+    loadMembers();
+  }, [member?.ID, episodeId]);
 
-  
-  const username = Cookies.get('username');
-  
+  const getUsernameOf = (memberId: number | null) =>
+    members.find((user) => user.ID === memberId)?.Username;
 
- 
-  const GetUsersByUsername = async () => {
-    let res = await GetUsersByUsernameAPI(username);
-    if (res) {
-      console.log(res)
-      setMember(res);
-      console.log(member);
-    }
-  };
-
-  const [Mention, setComments] = useState<CommentInterface[]>([]);
-
-  const Get_Comments = async (ID: string| undefined) => {
-    let res = await GetComment(ID);
-    if (res) {
-      console.log(res)
-      setComments(res)
-    }
-  };
-
-  const [name, setUsernames] = useState<UsersInterface[]>([]);
-  const Get_Username = async (ID: number | undefined): Promise<void> => {
-    let res = await GetUsernameByMemberID(ID);
-    if (res) {
-      console.log(res);
-      setUsernames(res);
-    }
-  };
-  
- 
-  // const comment_username = await Get_Username(MemberID);
-
-
-  const onFinish = async (values: CommentInterface) => {
-    let res = await CreateComment(member?.ID,id,values);
-    if (res.status) {
+  const onFinish = async (values: CommentPayload) => {
+    const result = await createComment(member?.ID, episodeId, values);
+    if (result.status) {
       messageApi.open({
         type: "success",
         content: "บันทึกข้อมูลสำเร็จ",
       });
-      setTimeout(function () {
-        window.location.reload();
-      }, 500);
+      setTimeout(() => window.location.reload(), 500);
     } else {
       messageApi.open({
         type: "error",
         content: "บันทึกข้อมูลไม่สำเร็จ",
       });
     }
-    message.success('คอมเมนต์ของคุณถูกเผยแพร่เรียบร้อยแล้ว');
+    message.success("คอมเมนต์ของคุณถูกเผยแพร่เรียบร้อยแล้ว");
     form.resetFields();
   };
 
-
   return (
     <Layout className="bg-color">
-
-      <Content >
+      <Content>
         <div>
-          <div className='content-style'>
-            <Form
-              form={form}
-              onFinish={onFinish}
-            >
-              <Form.Item
-                name="Message"
-              >
+          <div className="content-style">
+            <Form form={form} onFinish={onFinish}>
+              <Form.Item name="Message">
                 <TextArea
-                  className='textarea-style'
-                  showCount maxLength={500}
+                  className="textarea-style"
+                  showCount
+                  maxLength={500}
                   placeholder="Input allowed up to 500 characters"
                 />
               </Form.Item>
               <Form.Item>
-                <Button className='submit-style'
+                <Button
+                  className="submit-style"
                   type="primary"
-                  htmlType='submit'
-                >Post
+                  htmlType="submit"
+                >
+                  Post
                 </Button>
               </Form.Item>
             </Form>
@@ -142,11 +96,13 @@ function CommentPage() {
                 </Divider>
               </div>
               <div>
-                {Mention.map((m) => (
-                  <div>
-                    <Card className='card-color'>
-                      <h4 style={{ color: "#6844F8" }}>{name.find(user => user.ID === m.MemberID)?.Username}</h4>
-                      <div>{m.Message}</div>
+                {comments.map((comment) => (
+                  <div key={comment.ID}>
+                    <Card className="card-color">
+                      <h4 style={{ color: "#6844F8" }}>
+                        {getUsernameOf(comment.MemberID)}
+                      </h4>
+                      <div>{comment.Message}</div>
                     </Card>
                     <Divider></Divider>
                   </div>
@@ -154,14 +110,9 @@ function CommentPage() {
               </div>
             </div>
           </div>
-
-
         </div>
-
-
       </Content>
     </Layout>
-
   );
 }
 
