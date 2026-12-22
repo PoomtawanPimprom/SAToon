@@ -1,16 +1,17 @@
 import { useState, useEffect } from "react";
 import "./styles/header1.css";
 import { useNavigate } from "react-router";
-import { Layout, ConfigProvider, Button } from "antd";
+import { Layout, ConfigProvider, Button, Dropdown } from "antd";
 import { mainTheme, navigationHeaderStyle } from "../../constants/theme";
 import { getMemberByUsername } from "../../services/https/members";
-import { getUsername } from "../../utils/session";
+import { endSession, getUsername } from "../../utils/session";
 
 const { Header } = Layout;
 
 function Topmenu() {
   const navigate = useNavigate();
   const [coins, setCoins] = useState<number | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // No dependency list on purpose: the balance is refreshed on every render.
   useEffect(() => {
@@ -18,10 +19,29 @@ function Topmenu() {
       const member = await getMemberByUsername(getUsername());
       if (member) {
         setCoins(member.Coins);
+        setIsAdmin(Boolean(member.IsAdmin));
       }
     };
     loadCoins();
   });
+
+  const logOut = () => {
+    endSession();
+    navigate("/");
+  };
+
+  const menuItems = [
+    ...(isAdmin
+      ? [
+          {
+            key: "topups",
+            label: "อนุมัติการเติมเหรียญ",
+            onClick: () => navigate("/Topups"),
+          },
+        ]
+      : []),
+    { key: "logout", label: "ออกจากระบบ", onClick: logOut },
+  ];
 
   return (
     <ConfigProvider theme={mainTheme}>
@@ -90,11 +110,13 @@ function Topmenu() {
                 Publish
               </Button>
               <div className="box2">
-                <div className="burger" onClick={() => navigate("/")}>
-                  <div className="rectangle" />
-                  <div className="div" />
-                  <div className="rectangle-2" />
-                </div>
+                <Dropdown menu={{ items: menuItems }} trigger={["click"]}>
+                  <div className="burger" role="button" aria-label="เมนู">
+                    <div className="rectangle" />
+                    <div className="div" />
+                    <div className="rectangle-2" />
+                  </div>
+                </Dropdown>
               </div>
             </div>
           </div>

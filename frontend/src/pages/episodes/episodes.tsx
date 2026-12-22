@@ -15,14 +15,18 @@ function EpisodePage() {
     const loadEpisode = async () => {
       try {
         const result = await getEpisodeById(getSelectedEpisodeId());
-        // An API error (`false`) is not handled yet and breaks the page.
-        setEpisodes(result as Episode[]);
+        if (result) {
+          setEpisodes(result);
+        } else {
+          // Most likely an episode that was not bought.
+          navigate("/Home/cartoon");
+        }
       } catch (error) {
         console.error("Error fetching chapter by ID:", error);
       }
     };
     loadEpisode();
-  }, []);
+  }, [navigate]);
 
   return (
     <Layout>

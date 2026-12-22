@@ -26,7 +26,11 @@ import {
   createRating,
   deleteRating,
 } from "../../services/https/ratings";
-import { confirmPayment, showPaymentSuccess } from "../../utils/confirmPayment";
+import {
+  confirmPayment,
+  showPaymentError,
+  showPaymentSuccess,
+} from "../../utils/confirmPayment";
 import {
   getSelectedCartoonId,
   setSelectedEpisodeId,
@@ -91,9 +95,14 @@ function CartoonPage() {
       "คุณต้องการชำระเหรียญ?",
       `คุณต้องการจ่ายชำระเหรียญจำนวน  ${episode.Price} Coin`,
     );
-    if (confirmed) {
-      buyEpisode(episode.ID, member?.ID);
-      showPaymentSuccess(`คุณได้รับ coin จำนวน ${episode.Price}`);
+    if (!confirmed) {
+      return;
+    }
+    const result = await buyEpisode(episode.ID, member?.ID);
+    if (result.status) {
+      showPaymentSuccess(`คุณใช้ coin จำนวน ${episode.Price}`);
+    } else {
+      showPaymentError(result.message);
     }
   };
 
