@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useMemberItems } from "../../hooks/useMemberItems";
 import { getBoughtEpisodes } from "../../services/https/bookshelf";
 import { setSelectedEpisodeId } from "../../utils/session";

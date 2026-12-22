@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Layout } from "antd";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import PageHeader from "../component/PageHeader";
 import "./style/style.css";
 import TopRatedCard from "./component/TopRatedCard";

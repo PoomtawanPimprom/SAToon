@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { useMemberItems } from "../../hooks/useMemberItems";
 import { getFollowedCartoons } from "../../services/https/bookshelf";
 import { setSelectedCartoonId } from "../../utils/session";

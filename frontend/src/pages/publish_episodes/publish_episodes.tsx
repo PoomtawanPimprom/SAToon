@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button, Form, Input, InputNumber, Layout, Space, Upload } from "antd";
 import type { UploadChangeParam } from "antd/es/upload";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import PublishLayout from "../component/PublishLayout";
 import "./style/publish_episodes.css";
 import { useStatusMessage } from "../../hooks/useStatusMessage";

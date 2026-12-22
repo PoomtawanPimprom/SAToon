@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Layout } from "antd";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import "./style/LikeButton.css";
 import "./style/style.css";
 import "./style/followButton.css";

@@ -1,6 +1,6 @@
 import "./styles/register.css";
 import { ConfigProvider, Button, Form, Input } from "antd";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 import { authTheme } from "../../constants/theme";
 import { useStatusMessage } from "../../hooks/useStatusMessage";

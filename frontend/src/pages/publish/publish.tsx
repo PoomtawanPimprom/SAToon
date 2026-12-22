@@ -1,6 +1,6 @@
 import { ConfigProvider, Button } from "antd";
 import dayjs from "dayjs";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import Topmenu from "../component/topmenu";
 import "./styles/publish.css";
 import { mainTheme } from "../../constants/theme";
