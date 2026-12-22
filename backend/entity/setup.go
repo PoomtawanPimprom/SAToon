@@ -1,10 +1,15 @@
 package entity
 
 import (
+	"log"
+	"os"
+	"time"
+
 	"github.com/Chinnapatz/ProjectSA/auth"
 	"gorm.io/driver/sqlite"
 
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
 var db *gorm.DB
@@ -14,7 +19,16 @@ func DB() *gorm.DB {
 }
 
 func SetupDatabase() {
-	database, err := gorm.Open(sqlite.Open("ProjectSA.db"), &gorm.Config{})
+	database, err := gorm.Open(sqlite.Open("ProjectSA.db"), &gorm.Config{
+		// The default logger, except that failed and slow queries are logged
+		// without their values: those can be e-mails and password hashes.
+		Logger: logger.New(log.New(os.Stdout, "\r\n", log.LstdFlags), logger.Config{
+			SlowThreshold:        200 * time.Millisecond,
+			LogLevel:             logger.Warn,
+			Colorful:             true,
+			ParameterizedQueries: true,
+		}),
+	})
 	if err != nil {
 		panic("failed to connect database")
 	}
