@@ -7,15 +7,14 @@ interface ApiResponse<T> {
 }
 
 export type ApiResult<T> =
-  | { status: true; message: T }
-  | { status: false; message: string | undefined };
+  { status: true; message: T } | { status: false; message: string | undefined };
 
 /** IDs may still be loading when a request is made. */
 export type Id = number | string | null | undefined;
 
 async function request<T>(
   path: string,
-  options?: RequestInit
+  options?: RequestInit,
 ): Promise<ApiResponse<T>> {
   const response = await fetch(`${API_URL}${path}`, options);
   return response.json();
@@ -41,14 +40,14 @@ export async function getResult<T>(path: string): Promise<ApiResult<T>> {
 /** POST a JSON body. */
 export async function postResult<T>(
   path: string,
-  body: unknown
+  body: unknown,
 ): Promise<ApiResult<T>> {
   return toResult(
     await request<T>(path, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    })
+    }),
   );
 }
 

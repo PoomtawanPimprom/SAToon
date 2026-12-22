@@ -15,5 +15,5 @@ export const getCategories = () => getData<Category[]>("/categories");
 export const createSeries = (
   memberId: Id,
   categoryId: Id,
-  series: SeriesPayload
+  series: SeriesPayload,
 ) => postResult<Cartoon[]>(`/cartoons/${memberId}/${categoryId}`, series);

@@ -8,5 +8,5 @@ export const getCommentsByEpisode = (episodeId: Id) =>
 export const createComment = (
   memberId: Id,
   episodeId: Id,
-  comment: CommentPayload
+  comment: CommentPayload,
 ) => postResult<Comment>(`/comments/${memberId}/${episodeId}`, comment);

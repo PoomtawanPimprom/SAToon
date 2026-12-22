@@ -3,7 +3,7 @@ import Swal from "sweetalert2";
 /** Asks the user to confirm a payment; resolves to true when accepted. */
 export async function confirmPayment(
   title: string,
-  text: string
+  text: string,
 ): Promise<boolean> {
   const result = await Swal.fire({
     title,

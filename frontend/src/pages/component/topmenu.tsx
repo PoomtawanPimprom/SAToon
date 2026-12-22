@@ -1,70 +1,34 @@
-import React, { useState, useEffect } from "react";
-import "../../index.css";
+import { useState, useEffect } from "react";
 import "./styles/header1.css";
-import "./styles/header1";
 import { useNavigate } from "react-router-dom";
-import { Layout, theme, ConfigProvider, Button } from "antd";
-import type { SizeType } from "antd/es/config-provider/SizeContext";
-import { GetUsersByUsernameAPI } from "../../services/https";
-import Cookies from "js-cookie"; //npm install js-cookie
+import { Layout, ConfigProvider, Button } from "antd";
+import { mainTheme, navigationHeaderStyle } from "../../constants/theme";
+import { getMemberByUsername } from "../../services/https/members";
+import { getUsername } from "../../utils/session";
+
 const { Header } = Layout;
-
-const headerStyle: React.CSSProperties = {
-  display: "flex",
-  justifyContent: "space-between",
-  flexDirection: "row",
-  userSelect: "none",
-  height: "84px",
-  alignItems: "center",
-  borderBottom: "1px solid",
-  borderBottomColor: "#0C134F",
-  padding: "0px 0px 0px 10px",
-
-};
 
 function Topmenu() {
   const navigate = useNavigate();
-  const homeButton = () => navigate("/Home");
-  const bookshelf = () => navigate("/Bookshelf/Followed");
-  const publish = () => navigate("/Publish");
-  const buycoin = () => navigate("/Buycoin");
+  const [coins, setCoins] = useState<number | null>(null);
+
+  // No dependency list on purpose: the balance is refreshed on every render.
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "./styles/header";
-    script.async = true;
-    GetUsersByUsername();
+    const loadCoins = async () => {
+      const member = await getMemberByUsername(getUsername());
+      if (member) {
+        setCoins(member.Coins);
+      }
+    };
+    loadCoins();
   });
-  const {
-    token: { colorBgContainer },
-  } = theme.useToken();
-  const [size, setSize] = useState<SizeType>("large");
-  // const [users, setUsers] = useState<UsersInterface[]>([]);
-  const username = Cookies.get("username");
-  const [coin, setCoin] = useState<number | null>(null); // Initialize coin state
-  const GetUsersByUsername = async () => {
-    let res = await GetUsersByUsernameAPI(username);
-    if (res) {
-      const userCoin = res.Coins;
-      setCoin(userCoin);
-    }
-  };
 
   return (
-    <ConfigProvider
-      theme={{
-        components: {
-          Layout: {
-            colorBgHeader: "#0C134F",
-          },
-        },
-        token: {
-          colorText: "#FFFFFF",
-          colorPrimary: "#5C469C",
-        },
-      }}
-    >
+    <ConfigProvider theme={mainTheme}>
       <Layout className="layout">
-        <Header style={headerStyle}>
+        <Header
+          style={{ ...navigationHeaderStyle, padding: "0px 0px 0px 10px" }}
+        >
           <div className="header-left-side">
             <div className="satoon">
               <img
@@ -86,19 +50,24 @@ function Topmenu() {
                 </div>
               </form>
             </div>
-           
-            <div className='text-on-top' onClick={homeButton} >Home</div>
-            
-            
-            <div className='text-on-top' onClick={bookshelf}>Bookshelf</div>
+
+            <div className="text-on-top" onClick={() => navigate("/Home")}>
+              Home
+            </div>
+            <div
+              className="text-on-top"
+              onClick={() => navigate("/Bookshelf/Followed")}
+            >
+              Bookshelf
+            </div>
           </div>
 
           <div className="header-right-side">
             <div className="box">
-              <div className="my-coin" onClick={buycoin}>
+              <div className="my-coin" onClick={() => navigate("/Buycoin")}>
                 <div className="overlap-group">
                   <p className="element">
-                    <span className="text-wrapper">{coin}</span>
+                    <span className="text-wrapper">{coins}</span>
                     <span className="span"> 🪙</span>
                   </p>
                 </div>
@@ -115,8 +84,8 @@ function Topmenu() {
               <Button
                 type="primary"
                 shape="round"
-                size={size}
-                onClick={publish}
+                size="large"
+                onClick={() => navigate("/Publish")}
               >
                 Publish
               </Button>

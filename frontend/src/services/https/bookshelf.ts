@@ -1,15 +1,13 @@
-import {
-  Cartoon,
-  Episode,
-  MemberCartoonLink,
-} from "../../interfaces/models";
+import { Cartoon, Episode, MemberCartoonLink } from "../../interfaces/models";
 import { deleteData, getData, getResult, Id } from "./client";
 
 export const getFollowedCartoons = (memberId: Id) =>
   getData<Cartoon[]>(`/bookshelf/follow/${memberId}`);
 
 export const checkFollow = (memberId: Id, cartoonId: Id) =>
-  getData<MemberCartoonLink>(`/bookshelf/followsCheck/${memberId}/${cartoonId}`);
+  getData<MemberCartoonLink>(
+    `/bookshelf/followsCheck/${memberId}/${cartoonId}`,
+  );
 
 export const createFollow = (memberId: Id, cartoonId: Id) =>
   getResult<MemberCartoonLink>(`/bookshelf/follows/${memberId}/${cartoonId}`);
