@@ -1,10 +1,5 @@
-import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import "../style/bookshelf.css";
-const page = localStorage.getItem("page");
-const setCurrentPage = (val: string) => {
-  localStorage.setItem("page", val);
-};
+
 function Menubookshelf() {
   return (
     <div
