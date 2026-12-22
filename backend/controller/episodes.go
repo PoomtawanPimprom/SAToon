@@ -14,8 +14,12 @@ func CreateEpisodes(c *gin.Context) {
 
 	idCartoon := c.Param("ID")
 
-	if err := entity.DB().Raw("SELECT * FROM episodes WHERE id = ?", idCartoon).Scan(&cartoon).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	if tx := entity.DB().Where("id = ?", idCartoon).Limit(1).Find(&cartoon); tx.RowsAffected == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "cartoon not found"})
+		return
+	}
+	if cartoon.MemberID == nil || *cartoon.MemberID != currentMember(c).ID {
+		forbid(c)
 		return
 	}
 
@@ -23,7 +27,11 @@ func CreateEpisodes(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-
+	// Buying an episode with a negative price would add coins.
+	if episodes.Price < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "price must not be negative"})
+		return
+	}
 
 	Chapter := entity.Episodes{
 		CartoonID:  &cartoon.ID,
