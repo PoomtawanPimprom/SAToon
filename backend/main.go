@@ -17,6 +17,9 @@ func main() {
 	}
 	entity.SetupDatabase()
 	r := gin.Default()
+	// Take the client's address from the connection: headers can be forged, and
+	// the login limit counts per address.
+	r.SetTrustedProxies(nil)
 	r.Use(CORSMiddleware())
 
 	// Public routes: everything else needs a token.
@@ -37,7 +40,11 @@ func main() {
 	api.POST("/cartoons/:ID/:categoriesID", controller.RequireSelf("ID"), controller.CreateSeries)
 	//Page.paymentCoin
 	api.GET("/package", controller.PackageCoin)
-	api.POST("/package/:ID/:ID_package", controller.RequireSelf("ID"), controller.UpdateCoin)
+	api.POST("/package/:ID/:ID_package", controller.RequireSelf("ID"), controller.RequestTopUp)
+	//Page.Topups
+	api.GET("/topups", controller.RequireAdmin(), controller.ListPendingTopUps)
+	api.POST("/topups/:ID/approve", controller.RequireAdmin(), controller.ApproveTopUp)
+	api.POST("/topups/:ID/reject", controller.RequireAdmin(), controller.RejectTopUp)
 	//Page.Catagories
 	api.GET("/categories", controller.GetCategories)
 	api.GET("/cartoons/:ID", controller.RequireSelf("ID"), controller.GetCartoon)
