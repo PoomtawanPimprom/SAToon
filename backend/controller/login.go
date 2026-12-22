@@ -1,7 +1,6 @@
 package controller
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/Chinnapatz/ProjectSA/entity"
@@ -23,12 +22,8 @@ func LoginByUsername(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	// fmt.Println(memberResponse)
 
-	
-	result := member.Password != memberResponse.Password 
-	fmt.Println(result)
-	if result {
+	if member.Password != memberResponse.Password {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Passwords do not match"})
 		return
 	}
