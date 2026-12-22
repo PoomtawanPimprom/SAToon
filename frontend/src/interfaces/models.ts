@@ -6,6 +6,14 @@ export interface Member {
   Coins: number;
 }
 
+/** The answer to a login. */
+export interface LoggedInMember extends Member {
+  Token: string;
+}
+
+/** What members can see of each other. */
+export type MemberSummary = Pick<Member, "ID" | "Username">;
+
 export interface Cartoon {
   ID: number;
   CreatedAt: string;

@@ -1,3 +1,5 @@
+import { endSession, getToken } from "../../utils/session";
+
 const API_URL = "http://localhost:8080";
 
 /** Every endpoint answers with either `data` or `error`. */
@@ -16,7 +18,19 @@ async function request<T>(
   path: string,
   options?: RequestInit,
 ): Promise<ApiResponse<T>> {
-  const response = await fetch(`${API_URL}${path}`, options);
+  const token = getToken();
+  const response = await fetch(`${API_URL}${path}`, {
+    ...options,
+    headers: {
+      ...options?.headers,
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+  });
+  // Only a missing, invalid or expired token is answered with 401.
+  if (response.status === 401) {
+    endSession();
+    window.location.assign("/");
+  }
   return response.json();
 }
 
@@ -37,10 +51,10 @@ export async function getResult<T>(path: string): Promise<ApiResult<T>> {
   return toResult(await request<T>(path));
 }
 
-/** POST a JSON body. */
+/** POST a JSON body, or nothing when the path says it all. */
 export async function postResult<T>(
   path: string,
-  body: unknown,
+  body?: unknown,
 ): Promise<ApiResult<T>> {
   return toResult(
     await request<T>(path, {
