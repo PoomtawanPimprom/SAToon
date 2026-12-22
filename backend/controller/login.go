@@ -2,6 +2,7 @@ package controller
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/Chinnapatz/ProjectSA/auth"
 	"github.com/Chinnapatz/ProjectSA/entity"
@@ -12,6 +13,12 @@ type loginInput struct {
 	Username string `binding:"required"`
 	Password string `binding:"required"`
 }
+
+// Limits on guessing passwords: per username, and per address over all usernames.
+var (
+	loginsPerUsername = auth.NewLimiter(10, 15*time.Minute)
+	loginsPerAddress  = auth.NewLimiter(100, 15*time.Minute)
+)
 
 type loginResponse struct {
 	entity.Member
@@ -27,6 +34,11 @@ func LoginByUsername(c *gin.Context) {
 		return
 	}
 
+	if !loginsPerAddress.Allow(c.ClientIP()) || !loginsPerUsername.Allow(input.Username) {
+		c.JSON(http.StatusTooManyRequests, gin.H{"error": "too many attempts, try again later"})
+		return
+	}
+
 	if err := entity.DB().Where("username = ?", input.Username).Limit(1).Find(&member).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -38,7 +50,13 @@ func LoginByUsername(c *gin.Context) {
 		return
 	}
 
+	loginsPerUsername.Reset(input.Username)
 	c.JSON(http.StatusOK, gin.H{"data": loginResponse{Member: member, Token: auth.IssueToken(member.ID)}})
+}
+
+type currentMemberResponse struct {
+	entity.Member
+	IsAdmin bool
 }
 
 // GetMemberByUsername returns the caller's own record.
@@ -49,5 +67,5 @@ func GetMemberByUsername(c *gin.Context) {
 		forbid(c)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": member})
+	c.JSON(http.StatusOK, gin.H{"data": currentMemberResponse{Member: member, IsAdmin: isAdmin(member)}})
 }

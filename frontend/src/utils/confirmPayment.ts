@@ -22,3 +22,15 @@ export function showPaymentSuccess(text: string) {
   Swal.fire("ชำระสำเร็จ!", text, "success");
   setTimeout(() => window.location.reload(), 800);
 }
+
+export function showPaymentError(text: string | undefined) {
+  Swal.fire("ชำระไม่สำเร็จ", text, "error");
+}
+
+export function showTopUpRequested(coins: number) {
+  Swal.fire(
+    "ส่งคำขอแล้ว",
+    `คุณจะได้รับ coin จำนวน ${coins} เมื่อผู้ดูแลยืนยันการชำระเงิน`,
+    "success",
+  );
+}

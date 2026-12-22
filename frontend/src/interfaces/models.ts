@@ -4,6 +4,8 @@ export interface Member {
   ID: number;
   Username: string;
   Coins: number;
+  /** Admins confirm the payment of coin top-ups. */
+  IsAdmin?: boolean;
 }
 
 /** The answer to a login. */
@@ -30,6 +32,7 @@ export interface Episode {
   Epnumber: number;
   Price: number;
   Thumbnail: string;
+  /** Empty in lists of episodes. */
   Pictures: string;
 }
 
@@ -46,6 +49,15 @@ export interface Comment {
 
 export interface CoinPackage {
   ID: number;
+  Price: number;
+  Coin: number;
+}
+
+/** A coin top-up that waits for an admin. */
+export interface PendingTopUp {
+  ID: number;
+  Datetime: string;
+  Username: string;
   Price: number;
   Coin: number;
 }

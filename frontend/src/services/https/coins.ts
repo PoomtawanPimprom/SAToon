@@ -1,7 +1,16 @@
-import { CoinPackage } from "../../interfaces/models";
+import { CoinPackage, PendingTopUp } from "../../interfaces/models";
 import { getData, Id, postResult } from "./client";
 
 export const getCoinPackages = () => getData<CoinPackage[]>("/package");
 
-export const buyCoinPackage = (memberId: Id, packageId: Id) =>
+/** Asks for a package; the coins follow when an admin approves it. */
+export const requestTopUp = (memberId: Id, packageId: Id) =>
   postResult<unknown>(`/package/${memberId}/${packageId}`);
+
+export const getPendingTopUps = () => getData<PendingTopUp[]>("/topups");
+
+export const approveTopUp = (topUpId: Id) =>
+  postResult<unknown>(`/topups/${topUpId}/approve`);
+
+export const rejectTopUp = (topUpId: Id) =>
+  postResult<unknown>(`/topups/${topUpId}/reject`);

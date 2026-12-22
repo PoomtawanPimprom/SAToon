@@ -20,7 +20,11 @@ function Login() {
       showSuccess("เข้าสู่ระบบสำเร็จ");
       setTimeout(() => navigate("/Home"), 2000);
     } else {
-      showError("ข้อมูลไม่ถูกต้อง");
+      showError(
+        result.message?.startsWith("too many attempts")
+          ? "ลองเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่"
+          : "ข้อมูลไม่ถูกต้อง",
+      );
     }
   };
 

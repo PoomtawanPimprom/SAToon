@@ -7,8 +7,8 @@ import Topmenu from "../component/topmenu";
 import { mainTheme, navigationHeaderStyle } from "../../constants/theme";
 import { useCurrentMember } from "../../hooks/useCurrentMember";
 import { CoinPackage } from "../../interfaces/models";
-import { buyCoinPackage, getCoinPackages } from "../../services/https/coins";
-import { confirmPayment, showPaymentSuccess } from "../../utils/confirmPayment";
+import { getCoinPackages, requestTopUp } from "../../services/https/coins";
+import { confirmPayment, showPaymentError, showTopUpRequested } from "../../utils/confirmPayment";
 
 const { Header } = Layout;
 
@@ -34,10 +34,12 @@ function BuyCoin() {
     if (!confirmed) {
       return;
     }
-    if (member) {
-      buyCoinPackage(member.ID, coinPackage.ID);
+    const result = await requestTopUp(member?.ID, coinPackage.ID);
+    if (result.status) {
+      showTopUpRequested(coinPackage.Coin);
+    } else {
+      showPaymentError(result.message);
     }
-    showPaymentSuccess(`คุณได้รับ coin จำนวน ${coinPackage.Coin}`);
   };
 
   return (
