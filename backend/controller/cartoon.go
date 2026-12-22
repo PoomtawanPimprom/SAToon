@@ -10,18 +10,11 @@ import (
 
 func CreateSeries(c *gin.Context) {
 	var cartoon entity.Cartoon
-	var member entity.Member
+	member := currentMember(c)
 	var categories entity.Categories
 	var cartoons []entity.Cartoon
 
 	categoriesID := c.Param("categoriesID")
-	idMember := c.Param("ID")
-
-
-	if err := entity.DB().Raw("SELECT * FROM members WHERE id = ?", idMember).Scan(&member).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
 
 	if err := entity.DB().Raw("SELECT * FROM categories WHERE id = ?", categoriesID).Scan(&categories).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -58,7 +51,7 @@ func CreateSeries(c *gin.Context) {
 
 func GetCartoon(c *gin.Context) {
 	var cartoon []entity.Cartoon
-	idMember := c.Param("ID")
+	idMember := currentMember(c).ID
 	if err := entity.DB().Raw("SELECT * FROM cartoons WHERE member_id=?",idMember).Find(&cartoon).Error; err != nil{
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

@@ -16,6 +16,6 @@ export const createEpisode = (cartoonId: Id, episode: EpisodePayload) =>
 export const getEpisodePayment = (episodeId: Id, memberId: Id) =>
   getResult<EpisodePayment>(`/paymentEP/${memberId}/${episodeId}`);
 
-/** Differs from `getEpisodePayment` only by the capital "P" in the path. */
+/** Mind the capital "P", unlike in `getEpisodePayment`. */
 export const buyEpisode = (episodeId: Id, memberId: Id) =>
-  getData<EpisodePayment>(`/PaymentEP/${memberId}/${episodeId}`);
+  postResult<EpisodePayment>(`/PaymentEP/${memberId}/${episodeId}`);

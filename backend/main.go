@@ -1,74 +1,82 @@
 package main
 import (
+	"log"
+	"os"
+
+	"github.com/Chinnapatz/ProjectSA/auth"
 	"github.com/Chinnapatz/ProjectSA/controller"
 	"github.com/Chinnapatz/ProjectSA/entity"
 	"github.com/gin-gonic/gin"
 )
 
 const PORT = "8080"
+
 func main() {
+	if err := auth.LoadSecret(); err != nil {
+		log.Fatal(err)
+	}
 	entity.SetupDatabase()
 	r := gin.Default()
 	r.Use(CORSMiddleware())
+
+	// Public routes: everything else needs a token.
+	r.POST("/members", controller.CreateMember)
+	r.POST("/login", controller.LoginByUsername)
+
+	// RequireSelf("x") only lets members through whose own ID is in ":x".
+	api := r.Group("", controller.RequireLogin())
 	// User Routes
 	//All page
-	r.GET("/members", controller.ListMember)
-	r.GET("/member/:ID", controller.GetMember)
-	r.GET("/login/:username", controller.GetMemberByUsername)
-	r.PATCH("/members", controller.UpdateMember)
-	r.DELETE("/members/:id", controller.DeleteMember)
-	r.POST("/members", controller.CreateMember)
-	//Page.Login
-	r.POST("/login", controller.LoginByUsername)
+	api.GET("/members", controller.ListMember)
+	api.GET("/login/:username", controller.GetMemberByUsername)
 	//Page.publish
-	r.GET("/cartoon/:ID",controller.GetCartoonByID)
-	r.GET("/episodes/:ID",controller.GetEpisodeByID)
-	r.GET("/episode/:ID",controller.GetChapterByID)
-	r.POST("/episodes/:ID",controller.CreateEpisodes)
-	r.POST("/cartoons/:ID/:categoriesID",controller.CreateSeries)
+	api.GET("/cartoon/:ID", controller.GetCartoonByID)
+	api.GET("/episodes/:ID", controller.GetEpisodeByID)
+	api.GET("/episode/:ID", controller.GetChapterByID)
+	api.POST("/episodes/:ID", controller.CreateEpisodes)
+	api.POST("/cartoons/:ID/:categoriesID", controller.RequireSelf("ID"), controller.CreateSeries)
 	//Page.paymentCoin
-	r.GET("/package", controller.PackageCoin)
-	r.GET("/package/:ID/:ID_package", controller.UpdateCoin)
+	api.GET("/package", controller.PackageCoin)
+	api.POST("/package/:ID/:ID_package", controller.RequireSelf("ID"), controller.UpdateCoin)
 	//Page.Catagories
-	r.GET("/categories",controller.GetCategories)
-	r.GET("/cartoons/:ID",controller.GetCartoon)
+	api.GET("/categories", controller.GetCategories)
+	api.GET("/cartoons/:ID", controller.RequireSelf("ID"), controller.GetCartoon)
 	
 	//Page.Dashboard
-	r.GET("/home",controller.GetCartoonToDashboard)
+	api.GET("/home", controller.GetCartoonToDashboard)
 
 	//Page.paymentEpisode
-	r.GET("/paymentEP/:member_ID/:ID_E", controller.CheckPaymentEP)
-	r.GET("PaymentEP/:member_ID/:ID_E",controller.UpdatePaymentEp)
+	api.GET("/paymentEP/:member_ID/:ID_E", controller.RequireSelf("member_ID"), controller.CheckPaymentEP)
+	api.POST("/PaymentEP/:member_ID/:ID_E", controller.RequireSelf("member_ID"), controller.UpdatePaymentEp)
 
 	//Page.Comment
-    r.POST("/comments/:ID/:IDep",controller.CreateComment)
-    r.GET("/comments/:ID",controller.GetComment)
-    r.GET("/members/:ID",controller.GetUsernameByMemberID)
+	api.POST("/comments/:ID/:IDep", controller.RequireSelf("ID"), controller.CreateComment)
+	api.GET("/comments/:ID", controller.GetComment)
+	api.GET("/members/:ID", controller.GetUsernameByMemberID)
 
 	//Page.Bookshelf/follow
-	r.GET("/bookshelf/follow/:ID",controller.GetCartoonFollowByID)
+	api.GET("/bookshelf/follow/:ID", controller.RequireSelf("ID"), controller.GetCartoonFollowByID)
 
-	r.GET("/bookshelf/follows/:memberID/:cartoonID",controller.CreateFollow)
-	r.GET("/bookshelf/followsCheck/:memberID/:cartoonID",controller.CheckCartoonFollowByID)
-	r.DELETE("/bookshelf/follows/:memberID/:cartoonID",controller.DeleteFollow)
+	api.POST("/bookshelf/follows/:memberID/:cartoonID", controller.RequireSelf("memberID"), controller.CreateFollow)
+	api.GET("/bookshelf/followsCheck/:memberID/:cartoonID", controller.RequireSelf("memberID"), controller.CheckCartoonFollowByID)
+	api.DELETE("/bookshelf/follows/:memberID/:cartoonID", controller.RequireSelf("memberID"), controller.DeleteFollow)
 
 	//Page.rating
-	r.GET("/cartoon/ratings/:mem4RatingID/:toon4RatingID",controller.CreateRating)
-	r.GET("/cartoon/ratingCheck/:mem4RatingID/:toon4RatingID",controller.CheckCartoonRatingByID)
-	r.DELETE("/cartoon/ratingDEL/:mem4RatingID/:toon4RatingID",controller.DeleteRating)
+	api.POST("/cartoon/ratings/:mem4RatingID/:toon4RatingID", controller.RequireSelf("mem4RatingID"), controller.CreateRating)
+	api.GET("/cartoon/ratingCheck/:mem4RatingID/:toon4RatingID", controller.RequireSelf("mem4RatingID"), controller.CheckCartoonRatingByID)
+	api.DELETE("/cartoon/ratingDEL/:mem4RatingID/:toon4RatingID", controller.RequireSelf("mem4RatingID"), controller.DeleteRating)
 
-	r.GET("/cartoon/rating",controller.GetCartoonRating1stID)
-	r.GET("/cartoon/ratings2nd",controller.GetCartoonRating2ndID)
-	r.GET("/cartoon/ratings3th",controller.GetCartoonRating3thID)
+	api.GET("/cartoon/rating", controller.GetCartoonRating1stID)
+	api.GET("/cartoon/ratings2nd", controller.GetCartoonRating2ndID)
+	api.GET("/cartoon/ratings3th", controller.GetCartoonRating3thID)
 	
 	
 	//Page.Bookshelf/paymentEpisodes
-	r.GET("/bookshelf/paymentEpisodes",controller.ListPaymentEpisode)
-	r.GET("/bookshelf/paymentEpisodes/:ID",controller.GetCartoonPaymentEpisodesByID)
+	api.GET("/bookshelf/paymentEpisodes/:ID", controller.RequireSelf("ID"), controller.GetCartoonPaymentEpisodesByID)
 	
 	//Page.Bookshelf/history
-	r.GET("/bookshelf/history/:memberID",controller.GetCartoonHistoryByID)
-	r.GET("/bookshelf/history/:memberID/:cartoonID",controller.CreateHistory)
+	api.GET("/bookshelf/history/:memberID", controller.RequireSelf("memberID"), controller.GetCartoonHistoryByID)
+	api.POST("/bookshelf/history/:memberID/:cartoonID", controller.RequireSelf("memberID"), controller.CreateHistory)
 
 
 	
@@ -76,12 +84,18 @@ func main() {
 	// Run the server
 	r.Run()
 }
+
+// CORSMiddleware lets the frontend, and no other site, call the API. The token
+// travels in the Authorization header, so cookies are not allowed.
 func CORSMiddleware() gin.HandlerFunc {
+	origin := os.Getenv("SATOON_CORS_ORIGIN")
+	if origin == "" {
+		origin = "http://localhost:3000"
+	}
 	return func(c *gin.Context) {
-		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
-		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, accept, origin, Cache-Control, X-Requested-With")
-		c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, DELETE")
+		c.Header("Access-Control-Allow-Origin", origin)
+		c.Header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+		c.Header("Access-Control-Allow-Methods", "POST, OPTIONS, GET, DELETE")
 		if c.Request.Method == "OPTIONS" {
 			c.AbortWithStatus(204)
 			return

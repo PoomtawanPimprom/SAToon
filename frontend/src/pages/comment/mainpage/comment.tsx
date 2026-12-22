@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Layout, Input, Button, Divider, Card, Form, message } from "antd";
 import "./comment.css";
 import { useCurrentMember } from "../../../hooks/useCurrentMember";
-import { Comment, Member } from "../../../interfaces/models";
+import { Comment, MemberSummary } from "../../../interfaces/models";
 import { CommentPayload } from "../../../interfaces/payloads";
 import {
   createComment,
@@ -21,7 +21,7 @@ function CommentPage() {
   const [messageApi] = message.useMessage();
   const member = useCurrentMember();
   const [comments, setComments] = useState<Comment[]>([]);
-  const [members, setMembers] = useState<Member[]>([]);
+  const [members, setMembers] = useState<MemberSummary[]>([]);
   const episodeId = getSelectedEpisodeId();
 
   useEffect(() => {

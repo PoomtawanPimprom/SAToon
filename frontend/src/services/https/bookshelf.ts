@@ -1,5 +1,5 @@
 import { Cartoon, Episode, MemberCartoonLink } from "../../interfaces/models";
-import { deleteData, getData, getResult, Id } from "./client";
+import { deleteData, getData, Id, postResult } from "./client";
 
 export const getFollowedCartoons = (memberId: Id) =>
   getData<Cartoon[]>(`/bookshelf/follow/${memberId}`);
@@ -10,7 +10,7 @@ export const checkFollow = (memberId: Id, cartoonId: Id) =>
   );
 
 export const createFollow = (memberId: Id, cartoonId: Id) =>
-  getResult<MemberCartoonLink>(`/bookshelf/follows/${memberId}/${cartoonId}`);
+  postResult<MemberCartoonLink>(`/bookshelf/follows/${memberId}/${cartoonId}`);
 
 export const deleteFollow = (memberId: Id, cartoonId: Id) =>
   deleteData<string>(`/bookshelf/follows/${memberId}/${cartoonId}`);
@@ -19,7 +19,7 @@ export const getReadingHistory = (memberId: Id) =>
   getData<Cartoon[]>(`/bookshelf/history/${memberId}`);
 
 export const createHistory = (memberId: Id, cartoonId: Id) =>
-  getResult<MemberCartoonLink>(`/bookshelf/history/${memberId}/${cartoonId}`);
+  postResult<MemberCartoonLink>(`/bookshelf/history/${memberId}/${cartoonId}`);
 
 export const getBoughtEpisodes = (memberId: Id) =>
   getData<Episode[]>(`/bookshelf/paymentEpisodes/${memberId}`);
