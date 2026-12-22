@@ -1,0 +1,56 @@
+/** Records returned by the backend. Field names match the Go entities. */
+
+export interface Member {
+  ID: number;
+  Username: string;
+  Coins: number;
+}
+
+export interface Cartoon {
+  ID: number;
+  CreatedAt: string;
+  Title: string;
+  Summary: string;
+  Square_Thumbnail: string;
+  Horizontal_Thumbnail: string;
+  Datetime: string;
+}
+
+export interface Episode {
+  ID: number;
+  Title: string;
+  Epnumber: number;
+  Price: number;
+  Thumbnail: string;
+  Pictures: string;
+}
+
+export interface Category {
+  ID: number;
+  Type: string;
+}
+
+export interface Comment {
+  ID: number;
+  Message: string;
+  MemberID: number | null;
+}
+
+export interface CoinPackage {
+  ID: number;
+  Price: number;
+  Coin: number;
+}
+
+/** A row that links a member to a cartoon (follow, history or rating). */
+export interface MemberCartoonLink {
+  ID: number;
+  MemberID: number | null;
+  CartoonID: number | null;
+}
+
+export interface EpisodePayment {
+  ID: number;
+  MemberID: number | null;
+  EpisodesID: number | null;
+}

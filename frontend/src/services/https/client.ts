@@ -1,0 +1,59 @@
+const API_URL = "http://localhost:8080";
+
+/** Every endpoint answers with either `data` or `error`. */
+interface ApiResponse<T> {
+  data?: T;
+  error?: string;
+}
+
+export type ApiResult<T> =
+  | { status: true; message: T }
+  | { status: false; message: string | undefined };
+
+/** IDs may still be loading when a request is made. */
+export type Id = number | string | null | undefined;
+
+async function request<T>(
+  path: string,
+  options?: RequestInit
+): Promise<ApiResponse<T>> {
+  const response = await fetch(`${API_URL}${path}`, options);
+  return response.json();
+}
+
+function toResult<T>({ data, error }: ApiResponse<T>): ApiResult<T> {
+  return data
+    ? { status: true, message: data }
+    : { status: false, message: error };
+}
+
+/** GET that resolves to the data, or `false` when the API returned none. */
+export async function getData<T>(path: string): Promise<T | false> {
+  const { data } = await request<T>(path);
+  return data || false;
+}
+
+/** GET that keeps the error message of a failed request. */
+export async function getResult<T>(path: string): Promise<ApiResult<T>> {
+  return toResult(await request<T>(path));
+}
+
+/** POST a JSON body. */
+export async function postResult<T>(
+  path: string,
+  body: unknown
+): Promise<ApiResult<T>> {
+  return toResult(
+    await request<T>(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    })
+  );
+}
+
+/** DELETE that resolves to the data, or `false` when the API returned none. */
+export async function deleteData<T>(path: string): Promise<T | false> {
+  const { data } = await request<T>(path, { method: "DELETE" });
+  return data || false;
+}
