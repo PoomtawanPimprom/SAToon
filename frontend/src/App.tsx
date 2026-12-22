@@ -16,8 +16,8 @@ import Bookshelf_bought from "./pages/bookshelf/bookshelf_bought";
 import Bookshelf_history from "./pages/bookshelf/bookshelf_history";
 import Cartoon from "./pages/cartoon/cartoon";
 import Episodes from "./pages/episodes/episodes";
-import Publish_Series from "./pages/publish_episodes/publish_series";
-import Publish_Episodes from "./pages/publish_series/publish_episodes";
+import Publish_Series from "./pages/publish_series/publish_series";
+import Publish_Episodes from "./pages/publish_episodes/publish_episodes";
 import CommentPage from "./pages/comment/mainpage/comment";
 
 
