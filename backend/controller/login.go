@@ -13,6 +13,11 @@ type loginInput struct {
 	Password string `binding:"required"`
 }
 
+type loginResponse struct {
+	entity.Member
+	Token string
+}
+
 func LoginByUsername(c *gin.Context) {
 	var input loginInput
 	var member entity.Member
@@ -33,18 +38,16 @@ func LoginByUsername(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"data": member})
+	c.JSON(http.StatusOK, gin.H{"data": loginResponse{Member: member, Token: auth.IssueToken(member.ID)}})
 }
 
+// GetMemberByUsername returns the caller's own record.
 // GET /login/:username
-
 func GetMemberByUsername(c *gin.Context) {
-	var member entity.Member
-	username := c.Param("username")
-	if err := entity.DB().Raw("SELECT * FROM members WHERE Username = ?", username).Scan(&member).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	member := currentMember(c)
+	if c.Param("username") != member.Username {
+		forbid(c)
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"data": member})
-
 }

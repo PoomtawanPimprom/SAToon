@@ -8,7 +8,7 @@ import (
 
 func CheckPaymentEP(c *gin.Context) {
 	var PaymentEP entity.PaymentEpisode
-	idMember := c.Param("member_ID")
+	idMember := currentMember(c).ID
 	idE := c.Param("ID_E")
 	result := entity.DB().Raw("SELECT * FROM payment_episodes WHERE episodes_id = ? AND member_id = ? ", idE, idMember).Scan(&PaymentEP)
 	// ตรวจสอบว่ามี error หรือไม่

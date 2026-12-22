@@ -12,16 +12,10 @@ import (
 
 func CreateComment(c *gin.Context) {
 	var message entity.Comment
-	var member entity.Member
+	member := currentMember(c)
 	var episode entity.Episodes
 	
 	IDep := c.Param("IDep")
-	idMember := c.Param("ID")
-
-	if err := entity.DB().Raw("SELECT * FROM members WHERE id = ?", idMember).Scan(&member).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
 
 	if err := c.ShouldBindJSON(&message); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

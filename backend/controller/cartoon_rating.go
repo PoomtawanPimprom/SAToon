@@ -8,16 +8,11 @@ import (
 )
 
 func CreateRating(c *gin.Context) {
-	var member entity.Member
+	member := currentMember(c)
 	var cartoon entity.Cartoon
-	idMember := c.Param("mem4RatingID")
 	idCartoon := c.Param("toon4RatingID")
 	if tx := entity.DB().Where("id=?", idCartoon).Find(&cartoon); tx.RowsAffected == 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "cartoon not found"})
-		return
-	}
-	if tx := entity.DB().Where("id=?", idMember).Find(&member); tx.RowsAffected == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "member not found"})
 		return
 	}
 	f := entity.Rating{
@@ -32,7 +27,7 @@ func CreateRating(c *gin.Context) {
 }
 func CheckCartoonRatingByID(c *gin.Context) {
 	var rating entity.Rating
-	idMember := c.Param("mem4RatingID")
+	idMember := currentMember(c).ID
 	idCartoon := c.Param("toon4RatingID")
 	result := entity.DB().Raw("SELECT * FROM ratings WHERE cartoon_id = ? AND member_id = ? ", idCartoon, idMember).Scan(&rating)
 	if result.Error != nil {
@@ -48,14 +43,14 @@ func CheckCartoonRatingByID(c *gin.Context) {
 
 // DELETE /cartoon/ratingDEL/:mem4RatingID/:toon4RatingID
 func DeleteRating(c *gin.Context) {
-	idMember := c.Param("mem4RatingID")
+	idMember := currentMember(c).ID
 	idCartoon := c.Param("toon4RatingID")
 
 	if tx := entity.DB().Exec("DELETE FROM ratings WHERE member_id = ? AND cartoon_id = ?", idMember, idCartoon); tx.RowsAffected == 0 {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "user not found"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": idMember})
+	c.JSON(http.StatusOK, gin.H{"data": c.Param("mem4RatingID")})
 }
 
 // respondTopRating returns the cartoon ID at the given place (0 = highest) when
