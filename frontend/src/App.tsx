@@ -6,6 +6,7 @@ import Register from "./pages/register/register";
 import Dashboard from "./pages/dashboard/dashboard";
 import BuyCoin from "./pages/payment_coin/payment_coin";
 import TopUps from "./pages/topups/topups";
+import Account from "./pages/account/account";
 import Publish from "./pages/publish/publish";
 import BookshelfFollowed from "./pages/bookshelf/bookshelf_followed";
 import BookshelfBought from "./pages/bookshelf/bookshelf_bought";
@@ -33,6 +34,7 @@ function App() {
             path="/cartoon/:cartoonId/episode/:episodeId/comments"
             element={<CommentPage />}
           />
+          <Route path="/Account" element={<Account />} />
           <Route path="/Buycoin" element={<BuyCoin />} />
           <Route path="/Topups" element={<TopUps />} />
           <Route path="/Bookshelf" element={<BookshelfFollowed />} />

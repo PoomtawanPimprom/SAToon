@@ -21,7 +21,7 @@ func RequireLogin() gin.HandlerFunc {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "login required"})
 			return
 		}
-		memberID, err := auth.VerifyToken(token)
+		memberID, issuedAt, err := auth.VerifyToken(token)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 			return
@@ -33,7 +33,7 @@ func RequireLogin() gin.HandlerFunc {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": result.Error.Error()})
 			return
 		}
-		if result.RowsAffected == 0 {
+		if result.RowsAffected == 0 || (member.PasswordChangedAt != nil && issuedAt.Before(*member.PasswordChangedAt)) {
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": auth.ErrInvalidToken.Error()})
 			return
 		}

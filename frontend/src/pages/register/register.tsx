@@ -5,6 +5,7 @@ import AuthLayout from "../component/AuthLayout";
 import { useStatusMessage } from "../../hooks/useStatusMessage";
 import { RegisterPayload } from "../../interfaces/payloads";
 import { createMember } from "../../services/https/members";
+import { sameAs } from "../../utils/sameAs";
 
 function Register() {
   const navigate = useNavigate();
@@ -65,14 +66,7 @@ function Register() {
           dependencies={["Password"]}
           rules={[
             { required: true, message: "กรอกรหัสผ่านอีกครั้ง" },
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                if (!value || getFieldValue("Password") === value) {
-                  return Promise.resolve();
-                }
-                return Promise.reject(new Error("รหัสผ่านสองช่องไม่ตรงกัน"));
-              },
-            }),
+            sameAs("Password"),
           ]}
         >
           <Input.Password name="password" autoComplete="new-password" />

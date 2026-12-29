@@ -9,6 +9,17 @@ export interface RegisterPayload extends LoginPayload {
   Email: string;
 }
 
+/** Changes to an account need the current password. */
+export interface EmailPayload {
+  CurrentPassword: string;
+  Email: string;
+}
+
+export interface PasswordPayload {
+  CurrentPassword: string;
+  NewPassword: string;
+}
+
 export interface CommentPayload {
   Message?: string;
 }

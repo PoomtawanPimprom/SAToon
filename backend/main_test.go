@@ -8,6 +8,7 @@ import (
 	"os"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/Chinnapatz/ProjectSA/auth"
 	"github.com/Chinnapatz/ProjectSA/entity"
@@ -294,6 +295,38 @@ func TestCommentsAreDeletedByTheirWriterOrAnAdmin(t *testing.T) {
 	if list := ok(t, reader, "GET", fmt.Sprintf("/comments/%d", episode), nil).([]any); len(list) != 0 {
 		t.Errorf("got %v", list)
 	}
+}
+
+func TestChangingTheAccountNeedsThePassword(t *testing.T) {
+	hash, err := auth.HashPassword("old")
+	if err != nil {
+		t.Fatal(err)
+	}
+	member, other := newMember(t, "member", 0), newMember(t, "other", 0)
+	entity.DB().Model(&member).Update("password", hash)
+	emailPath, passwordPath := fmt.Sprintf("/members/%d/email", member.ID), fmt.Sprintf("/members/%d/password", member.ID)
+	email := func(password, address string) map[string]any {
+		return map[string]any{"CurrentPassword": password, "Email": address}
+	}
+
+	refuse(t, 400, member, "PUT", emailPath, email("wrong", "new@example.test"))
+	refuse(t, 400, member, "PUT", emailPath, email("old", "no address"))
+	refuse(t, 403, other, "PUT", emailPath, email("old", "new@example.test"))
+	if got := field(ok(t, member, "PUT", emailPath, email("old", "new@example.test")), "Email"); got != "new@example.test" {
+		t.Errorf("e-mail is %v", got)
+	}
+
+	refuse(t, 400, member, "PUT", passwordPath, map[string]any{"CurrentPassword": "wrong", "NewPassword": "new"})
+	ok(t, member, "PUT", passwordPath, map[string]any{"CurrentPassword": "old", "NewPassword": "new"})
+	login := func(password string) map[string]any {
+		return map[string]any{"Username": member.Username, "Password": password}
+	}
+	refuse(t, 400, member, "POST", "/login", login("old"))
+	ok(t, member, "POST", "/login", login("new"))
+	ok(t, member, "GET", "/home", nil)
+	// Tokens from before the last change do not count any more.
+	entity.DB().Model(&member).Update("password_changed_at", time.Now().Add(time.Hour))
+	refuse(t, 401, member, "GET", "/home", nil)
 }
 
 func TestLikingTwiceCountsOnce(t *testing.T) {
