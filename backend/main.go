@@ -53,6 +53,8 @@ func setupRouter() *gin.Engine {
 	//Page.paymentCoin
 	api.GET("/package", controller.PackageCoin)
 	api.POST("/package/:ID/:ID_package", controller.RequireSelf("ID"), controller.RequestTopUp)
+	//Page.coinHistory
+	api.GET("/coins/:memberID", controller.RequireSelf("memberID"), controller.ListCoinHistory)
 	//Page.Topups
 	api.GET("/topups", controller.RequireAdmin(), controller.ListPendingTopUps)
 	api.POST("/topups/:ID/approve", controller.RequireAdmin(), controller.ApproveTopUp)

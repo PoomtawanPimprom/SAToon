@@ -12,7 +12,7 @@ function Publish() {
   return (
     <PageShell
       hero={
-        <div className="publish-hero">
+        <div className="title-bar">
           <h1 className="page-title">ผลงานของฉัน</h1>
           <Link to="/Publish_Series" className="btn btn--white">
             สร้างเรื่องใหม่
