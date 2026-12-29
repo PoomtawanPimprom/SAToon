@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button, Layout, Space, Table } from "antd";
-import PageHeader from "../component/PageHeader";
+import { Table } from "antd";
+import "./styles/topups.css";
+import PageShell from "../component/PageShell";
 import { useStatusMessage } from "../../hooks/useStatusMessage";
 import { PendingTopUp } from "../../interfaces/models";
 import {
@@ -33,13 +34,15 @@ function TopUps() {
   };
 
   return (
-    <Layout>
-      <PageHeader />
+    <PageShell
+      hero={<h1 className="page-title">อนุมัติการเติมเหรียญ</h1>}
+    >
       {contextHolder}
-      <Layout.Content style={{ padding: 24 }}>
+      <section className="panel">
         <Table
           rowKey="ID"
           dataSource={topUps}
+          scroll={{ x: "max-content" }}
           locale={{ emptyText: "ไม่มีคำขอที่รออนุมัติ" }}
           columns={[
             { title: "ผู้ใช้", dataIndex: "Username" },
@@ -55,23 +58,28 @@ function TopUps() {
               title: "",
               key: "actions",
               render: (_, topUp) => (
-                <Space>
-                  <Button
-                    type="primary"
+                <div className="topup-actions">
+                  <button
+                    type="button"
+                    className="btn"
                     onClick={() => settle(approveTopUp, topUp)}
                   >
                     ได้รับเงินแล้ว
-                  </Button>
-                  <Button danger onClick={() => settle(rejectTopUp, topUp)}>
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn--text"
+                    onClick={() => settle(rejectTopUp, topUp)}
+                  >
                     ปฏิเสธ
-                  </Button>
-                </Space>
+                  </button>
+                </div>
               ),
             },
           ]}
         />
-      </Layout.Content>
-    </Layout>
+      </section>
+    </PageShell>
   );
 }
 

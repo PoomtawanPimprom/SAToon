@@ -1,5 +1,6 @@
-import "./App.css";
+import { ConfigProvider } from "antd";
 import { BrowserRouter, Route, Routes } from "react-router";
+import { siteTheme } from "./constants/theme";
 import Login from "./pages/login/login";
 import Register from "./pages/register/register";
 import Dashboard from "./pages/dashboard/dashboard";
@@ -17,28 +18,30 @@ import CommentPage from "./pages/comment/mainpage/comment";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/Register" element={<Register />} />
-        <Route path="/Home" element={<Dashboard />} />
-        <Route path="/Home/cartoon" element={<CartoonPage />} />
-        <Route path="/Home/cartoon/episodes" element={<EpisodePage />} />
-        <Route
-          path="/Home/cartoon/episodes/comment"
-          element={<CommentPage />}
-        />
-        <Route path="/Buycoin" element={<BuyCoin />} />
-        <Route path="/Topups" element={<TopUps />} />
-        <Route path="/Bookshelf" element={<BookshelfFollowed />} />
-        <Route path="/Bookshelf/Followed" element={<BookshelfFollowed />} />
-        <Route path="/Bookshelf/History" element={<BookshelfHistory />} />
-        <Route path="/Bookshelf/Bought" element={<BookshelfBought />} />
-        <Route path="/Publish" element={<Publish />} />
-        <Route path="/Publish_Series" element={<PublishSeries />} />
-        <Route path="/Publish_Episodes" element={<PublishEpisodes />} />
-      </Routes>
-    </BrowserRouter>
+    <ConfigProvider theme={siteTheme}>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/Register" element={<Register />} />
+          <Route path="/Home" element={<Dashboard />} />
+          <Route path="/Home/cartoon" element={<CartoonPage />} />
+          <Route path="/Home/cartoon/episodes" element={<EpisodePage />} />
+          <Route
+            path="/Home/cartoon/episodes/comment"
+            element={<CommentPage />}
+          />
+          <Route path="/Buycoin" element={<BuyCoin />} />
+          <Route path="/Topups" element={<TopUps />} />
+          <Route path="/Bookshelf" element={<BookshelfFollowed />} />
+          <Route path="/Bookshelf/Followed" element={<BookshelfFollowed />} />
+          <Route path="/Bookshelf/History" element={<BookshelfHistory />} />
+          <Route path="/Bookshelf/Bought" element={<BookshelfBought />} />
+          <Route path="/Publish" element={<Publish />} />
+          <Route path="/Publish_Series" element={<PublishSeries />} />
+          <Route path="/Publish_Episodes" element={<PublishEpisodes />} />
+        </Routes>
+      </BrowserRouter>
+    </ConfigProvider>
   );
 }
 

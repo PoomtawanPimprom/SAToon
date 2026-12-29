@@ -1,0 +1,100 @@
+.topmenu {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  font-weight: 400;
+}
+
+.topmenu-logo {
+  line-height: 0;
+}
+
+.topmenu-logo img {
+  width: 76px;
+  height: 76px;
+}
+
+.topmenu-pages,
+.topmenu-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.topmenu-actions {
+  gap: 10px;
+  margin-left: auto;
+}
+
+.topmenu-link,
+.topmenu-coins {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.topmenu-link:hover,
+.topmenu-coins:hover {
+  background: var(--magenta-dark);
+  color: #fff;
+}
+
+.topmenu-link[aria-current] {
+  background: #fff;
+  color: #000;
+}
+
+.topmenu-coins {
+  padding: 0 10px;
+  font-weight: 500;
+}
+
+.topmenu-coins img {
+  width: 28px;
+  height: 28px;
+}
+
+.topmenu-publish {
+  min-height: 48px;
+  padding: 0 22px;
+}
+
+.topmenu-burger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.topmenu-burger:hover {
+  background: var(--magenta-dark);
+}
+
+@media (max-width: 760px) {
+  .topmenu {
+    gap: 6px 12px;
+    padding: 14px 16px;
+  }
+
+  .topmenu-logo img {
+    width: 60px;
+    height: 60px;
+  }
+}

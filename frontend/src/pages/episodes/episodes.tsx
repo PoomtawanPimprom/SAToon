@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
-import { Layout } from "antd";
-import { useNavigate } from "react-router";
-import PageHeader from "../component/PageHeader";
+import { Link, useNavigate } from "react-router";
+import PageShell from "../component/PageShell";
 import "./style/episodes.css";
 import { Episode } from "../../interfaces/models";
 import { getEpisodeById } from "../../services/https/episodes";
-import { getSelectedEpisodeId } from "../../utils/session";
+import { getSelectedEpisodeId, setSelectedCartoonId } from "../../utils/session";
+
+/** Splits "data:…,…,data:…,…", where each data URL has a comma of its own. */
+const splitPictures = (pictures: string) => pictures.split(/,(?=data:)/);
 
 function EpisodePage() {
   const navigate = useNavigate();
@@ -28,51 +30,52 @@ function EpisodePage() {
     loadEpisode();
   }, [navigate]);
 
+  // The API returns the single episode wrapped in a list.
+  const episode = episodes[0];
+
+  // The bookshelf opens episodes without selecting their cartoon.
+  const selectCartoon = () => {
+    if (episode?.CartoonID) {
+      setSelectedCartoonId(episode.CartoonID);
+    }
+  };
+
   return (
-    <Layout>
-      <PageHeader />
-
-      {episodes.map((episode) => (
-        <div className="bd1" key={episode.ID}>
-          <div className="toon">
-            {" "}
-            <img src={episode.Pictures} />
+    <PageShell
+      hero={
+        episode && (
+          <>
+            <p className="reader-number">ตอนที่ {episode.Epnumber}</p>
+            <h1 className="page-title">{episode.Title}</h1>
+          </>
+        )
+      }
+    >
+      {episode && (
+        <>
+          <div className="reader">
+            {splitPictures(episode.Pictures).map((picture, index) => (
+              <img
+                key={index}
+                src={picture}
+                alt={`${episode.Title} หน้า ${index + 1}`}
+              />
+            ))}
           </div>
-        </div>
-      ))}
-
-      <div className="movingpage">
-        <div className="sub1movingpage">
-          <a href="http://youtube.com" style={{ textDecoration: "none" }}>
-            <div className="prevbt">
-              <h1 className="prev"> {"<"}</h1>
-            </div>
-          </a>
-          <div className="padinpage">
-            <div className="pages">
-              <div className="nump">
-                <h2 className="n">1666</h2>
-              </div>
-              <div className="jumpbox">
-                <div className="jump">
-                  <span
-                    className="jumpto"
-                    onClick={() => navigate("/Home/cartoon/episodes/comment")}
-                  >
-                    jump to...
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <a href="http://youtube.com" style={{ textDecoration: "none" }}>
-            <div className="nextbt">
-              <h1 className="next"> {">"} </h1>
-            </div>
-          </a>
-        </div>
-      </div>
-    </Layout>
+          <nav className="reader-menu" aria-label="อ่านจบแล้วไปที่">
+            <Link to="/Home/cartoon" className="btn" onClick={selectCartoon}>
+              กลับไปหน้าเรื่อง
+            </Link>
+            <Link
+              to="/Home/cartoon/episodes/comment"
+              className="btn btn--black"
+            >
+              อ่านคอมเมนต์
+            </Link>
+          </nav>
+        </>
+      )}
+    </PageShell>
   );
 }
 

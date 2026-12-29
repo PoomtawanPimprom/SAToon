@@ -15,9 +15,12 @@ function BookshelfBought() {
   };
 
   return (
-    <BookshelfLayout title="การ์ตูนที่ซื้อแล้ว">
+    <BookshelfLayout
+      isEmpty={episodes?.length === 0}
+      emptyText="ยังไม่ได้ซื้อตอนไหน ตอนที่ซื้อแล้วจะมาอยู่ตรงนี้ กลับมาอ่านได้ตลอด"
+    >
       {/* The API can return the same episode twice, so IDs are not unique. */}
-      {episodes.map((episode, index) => (
+      {episodes?.map((episode, index) => (
         <BookshelfItem
           key={index}
           title={episode.Title}

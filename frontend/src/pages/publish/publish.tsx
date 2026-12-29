@@ -1,9 +1,7 @@
-import { ConfigProvider, Button } from "antd";
 import dayjs from "dayjs";
-import { useNavigate } from "react-router";
-import Topmenu from "../component/topmenu";
+import { Link, useNavigate } from "react-router";
+import PageShell from "../component/PageShell";
 import "./styles/publish.css";
-import { mainTheme } from "../../constants/theme";
 import { useMemberItems } from "../../hooks/useMemberItems";
 import { getCartoonsByMember } from "../../services/https/cartoons";
 import { setSelectedCartoonId } from "../../utils/session";
@@ -18,58 +16,43 @@ function Publish() {
   };
 
   return (
-    <ConfigProvider theme={mainTheme}>
-      <div>
-        <Topmenu />
-        <div className="Publish">
-          <div className="Publish-flex-on-top">
-            <div className="Publish-text-on-top">Choose Series</div>
-            <div>
-              <Button
-                type="primary"
-                style={{ backgroundColor: "#997FE1" }}
-                shape="round"
-                size="large"
-                onClick={() => navigate("/Publish_Series")}
-              >
-                + Create Series
-              </Button>
-            </div>
-          </div>
-          <div className="Publish-flex-content">
-            {cartoons.map((cartoon) => (
-              <div className="Publish-series" key={cartoon.ID}>
-                <div className="Publish-set1">
-                  <img
-                    className="Publish-series-thumbnail-png"
-                    src={cartoon.Square_Thumbnail}
-                    alt={`Thumbnail for ${cartoon.Title}`}
-                  />
-
-                  <div className="Publish-text">
-                    <div className="Publish-text-name">{cartoon.Title}</div>
-                    <div className="Publish-text-date">
-                      {dayjs(cartoon.CreatedAt).format("DD/MM/YYYY-h:mm A")}
-                    </div>
-                  </div>
-                </div>
-                <div className="Publish-button">
-                  <Button
-                    style={{ backgroundColor: "#997FE1" }}
-                    type="primary"
-                    shape="round"
-                    size="large"
-                    onClick={() => openCreateEpisode(cartoon.ID)}
-                  >
-                    + Create Episodes
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
+    <PageShell
+      hero={
+        <div className="publish-hero">
+          <h1 className="page-title">ผลงานของฉัน</h1>
+          <Link to="/Publish_Series" className="btn btn--white">
+            สร้างเรื่องใหม่
+          </Link>
         </div>
-      </div>
-    </ConfigProvider>
+      }
+    >
+      <section className="panel">
+        {cartoons?.length === 0 && (
+          <p>ยังไม่มีผลงาน กด "สร้างเรื่องใหม่" เพื่อเริ่มเรื่องแรก</p>
+        )}
+        <ul className="publish-list">
+          {cartoons?.map((cartoon) => (
+            <li key={cartoon.ID}>
+              <img className="cover" src={cartoon.Square_Thumbnail} alt="" />
+              <div className="publish-text">
+                <h2>{cartoon.Title}</h2>
+                <p>
+                  สร้างเมื่อ {dayjs(cartoon.CreatedAt).format("DD/MM/YYYY HH:mm")}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="btn"
+                aria-label={`เพิ่มตอนของ ${cartoon.Title}`}
+                onClick={() => openCreateEpisode(cartoon.ID)}
+              >
+                เพิ่มตอน
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </PageShell>
   );
 }
 

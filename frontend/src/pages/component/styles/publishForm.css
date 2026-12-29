@@ -1,0 +1,46 @@
+.publish-back {
+  color: #fff;
+  font-weight: 400;
+  text-underline-offset: 5px;
+}
+
+.publish-back:hover {
+  color: var(--mint);
+}
+
+.publish-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 56px;
+}
+
+.publish-form-pictures {
+  flex: 1 1 220px;
+}
+
+.publish-form-fields {
+  flex: 3 1 320px;
+  min-width: 0;
+}
+
+.publish-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+.publish-form .ant-input-number {
+  width: 130px;
+}
+
+.upload-button {
+  padding: 8px;
+  color: var(--magenta-dark);
+  font-weight: 400;
+}
+
+.publish-form .ant-upload-wrapper.ant-upload-picture-card-wrapper .ant-upload.ant-upload-select,
+.publish-form .ant-upload-wrapper .ant-upload-list.ant-upload-list-picture-card .ant-upload-list-item-container {
+  width: 170px;
+  height: 170px;
+}

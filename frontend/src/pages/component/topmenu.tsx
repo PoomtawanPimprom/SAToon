@@ -1,15 +1,18 @@
 import { useState, useEffect } from "react";
-import "./styles/header1.css";
-import { useNavigate } from "react-router";
-import { Layout, ConfigProvider, Button, Dropdown } from "antd";
-import { mainTheme, navigationHeaderStyle } from "../../constants/theme";
+import { Dropdown } from "antd";
+import { Link, useLocation, useNavigate } from "react-router";
+import "./styles/topmenu.css";
 import { getMemberByUsername } from "../../services/https/members";
 import { endSession, getUsername } from "../../utils/session";
 
-const { Header } = Layout;
+const PAGES = [
+  { label: "หน้าแรก", path: "/Home", section: "/home" },
+  { label: "ชั้นหนังสือ", path: "/Bookshelf/Followed", section: "/bookshelf" },
+];
 
 function Topmenu() {
   const navigate = useNavigate();
+  const currentPath = useLocation().pathname.toLowerCase();
   const [coins, setCoins] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -44,85 +47,48 @@ function Topmenu() {
   ];
 
   return (
-    <ConfigProvider theme={mainTheme}>
-      <Layout className="layout">
-        <Header
-          style={{ ...navigationHeaderStyle, padding: "0px 0px 0px 10px" }}
+    <header className="topmenu">
+      <Link to="/Home" className="topmenu-logo">
+        <img src={require("./pictures/logo.png")} alt="SAToon หน้าแรก" />
+      </Link>
+      <nav className="topmenu-pages" aria-label="เมนูหลัก">
+        {PAGES.map(({ label, path, section }) => (
+          <Link
+            key={path}
+            to={path}
+            className="topmenu-link"
+            aria-current={currentPath.startsWith(section) ? "page" : undefined}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="topmenu-actions">
+        <Link
+          to="/Buycoin"
+          className="topmenu-coins"
+          aria-label={`คุณมี ${coins ?? 0} เหรียญ เติมเหรียญ`}
         >
-          <div className="header-left-side">
-            <div className="satoon">
-              <img
-                className="satoon-img"
-                src={require("./pictures/logo.png")}
+          <img src={require("./pictures/image-4.png")} alt="" />
+          {coins}
+        </Link>
+        <Link to="/Publish" className="btn topmenu-publish">
+          เผยแพร่ผลงาน
+        </Link>
+        <Dropdown menu={{ items: menuItems }} trigger={["click"]}>
+          <button type="button" className="topmenu-burger" aria-label="เมนู">
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 7h16M4 12h16M4 17h16"
+                stroke="currentColor"
+                strokeWidth="2.6"
+                strokeLinecap="round"
               />
-            </div>
-            <div className="search-input-on-top">
-              <form id="form-header" action="">
-                <div className="search-input">
-                  <input type="search" required className="input-search-bar" />
-                  <i className="fa fa-search">
-                    <img
-                      className="search-icon"
-                      src="https://img.icons8.com/ios-filled/50/search--v1.png"
-                      alt="search--v1"
-                    />
-                  </i>
-                </div>
-              </form>
-            </div>
-
-            <div className="text-on-top" onClick={() => navigate("/Home")}>
-              Home
-            </div>
-            <div
-              className="text-on-top"
-              onClick={() => navigate("/Bookshelf/Followed")}
-            >
-              Bookshelf
-            </div>
-          </div>
-
-          <div className="header-right-side">
-            <div className="box">
-              <div className="my-coin" onClick={() => navigate("/Buycoin")}>
-                <div className="overlap-group">
-                  <p className="element">
-                    <span className="text-wrapper">{coins}</span>
-                    <span className="span"> 🪙</span>
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="image">
-              <img
-                className="profile"
-                alt="Profile"
-                src={require("./pictures/profile.png")}
-              />
-            </div>
-            <div className="button-on-top">
-              <Button
-                type="primary"
-                shape="round"
-                size="large"
-                onClick={() => navigate("/Publish")}
-              >
-                Publish
-              </Button>
-              <div className="box2">
-                <Dropdown menu={{ items: menuItems }} trigger={["click"]}>
-                  <div className="burger" role="button" aria-label="เมนู">
-                    <div className="rectangle" />
-                    <div className="div" />
-                    <div className="rectangle-2" />
-                  </div>
-                </Dropdown>
-              </div>
-            </div>
-          </div>
-        </Header>
-      </Layout>
-    </ConfigProvider>
+            </svg>
+          </button>
+        </Dropdown>
+      </div>
+    </header>
   );
 }
 

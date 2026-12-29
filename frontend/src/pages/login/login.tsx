@@ -1,8 +1,7 @@
-import "./styles/login.css";
-import { ConfigProvider, Button, Form, Input } from "antd";
-import { useNavigate } from "react-router";
+import { Form, Input } from "antd";
+import { Link, useNavigate } from "react-router";
 
-import { authTheme } from "../../constants/theme";
+import AuthLayout from "../component/AuthLayout";
 import { useStatusMessage } from "../../hooks/useStatusMessage";
 import { LoginPayload } from "../../interfaces/payloads";
 import { login } from "../../services/https/members";
@@ -29,77 +28,39 @@ function Login() {
   };
 
   return (
-    <ConfigProvider theme={authTheme}>
-      <div id="grad2">
-        <div className="page">
-          <div className="box-login">
-            <div className="group">
-              <img
-                className="satoon-img-login"
-                src={require("./pictures/logo.png")}
-              />
-              <div className="text-login">Login</div>
-              <Form
-                id="login"
-                form={form}
-                name="login"
-                onFinish={onFinish}
-                autoComplete="off"
-                style={{ maxWidth: 500 }}
-              >
-                <Form.Item
-                  name="Username"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please input your Username!",
-                      whitespace: true,
-                    },
-                  ]}
-                >
-                  <Input className="type-1-register1" placeholder="USER NAME" />
-                </Form.Item>
-                <Form.Item
-                  name="Password"
-                  rules={[
-                    {
-                      required: true,
-                      message: "Please input your password!",
-                    },
-                  ]}
-                  hasFeedback
-                >
-                  <Input.Password
-                    className="type-1-register"
-                    placeholder="PASSWORD"
-                  />
-                </Form.Item>
-                <div className="button-login">
-                  <Button
-                    className="button-login-1"
-                    type="primary"
-                    shape="round"
-                    onClick={() => navigate("/Register")}
-                  >
-                    Sign Up
-                  </Button>
-                  {contextHolder}
-                  <Button
-                    className="button-login-1"
-                    type="primary"
-                    htmlType="submit"
-                    shape="round"
-                    style={{ backgroundColor: "#5ECC8A" }}
-                  >
-                    Login
-                  </Button>
-                </div>
-              </Form>
-            </div>
-          </div>
-        </div>
-      </div>
-    </ConfigProvider>
+    <AuthLayout title="เข้าสู่ระบบ">
+      {contextHolder}
+      <Form
+        form={form}
+        name="login"
+        layout="vertical"
+        requiredMark={false}
+        onFinish={onFinish}
+      >
+        <Form.Item
+          name="Username"
+          label="ชื่อผู้ใช้"
+          rules={[
+            { required: true, whitespace: true, message: "กรอกชื่อผู้ใช้" },
+          ]}
+        >
+          <Input autoComplete="username" />
+        </Form.Item>
+        <Form.Item
+          name="Password"
+          label="รหัสผ่าน"
+          rules={[{ required: true, message: "กรอกรหัสผ่าน" }]}
+        >
+          <Input.Password name="password" autoComplete="current-password" />
+        </Form.Item>
+        <button type="submit" className="btn">
+          เข้าสู่ระบบ
+        </button>
+      </Form>
+      <p className="auth-switch">
+        ยังไม่มีบัญชี <Link to="/Register">สมัครสมาชิก</Link>
+      </p>
+    </AuthLayout>
   );
 }
 export default Login;

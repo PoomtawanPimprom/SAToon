@@ -24,15 +24,17 @@ export interface Cartoon {
   Square_Thumbnail: string;
   Horizontal_Thumbnail: string;
   Datetime: string;
+  CategoriesID: number | null;
 }
 
 export interface Episode {
   ID: number;
+  CartoonID: number | null;
   Title: string;
   Epnumber: number;
   Price: number;
   Thumbnail: string;
-  /** Empty in lists of episodes. */
+  /** Data URLs separated by commas; empty in lists of episodes. */
   Pictures: string;
 }
 

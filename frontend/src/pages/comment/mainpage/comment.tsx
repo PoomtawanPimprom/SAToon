@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
-import { Layout, Input, Button, Divider, Card, Form, message } from "antd";
+import { Input, Form } from "antd";
+import { Link } from "react-router";
 import "./comment.css";
+import PageShell from "../../component/PageShell";
 import { useCurrentMember } from "../../../hooks/useCurrentMember";
+import { useStatusMessage } from "../../../hooks/useStatusMessage";
 import { Comment, MemberSummary } from "../../../interfaces/models";
 import { CommentPayload } from "../../../interfaces/payloads";
 import {
@@ -11,16 +14,13 @@ import {
 import { getMembers } from "../../../services/https/members";
 import { getSelectedEpisodeId } from "../../../utils/session";
 
-const { Content } = Layout;
 const { TextArea } = Input;
 
 function CommentPage() {
   const [form] = Form.useForm();
-  // Its context holder is not rendered, so messageApi toasts never appear;
-  // only the static message.success below is visible.
-  const [messageApi] = message.useMessage();
+  const { contextHolder, showSuccess, showError } = useStatusMessage();
   const member = useCurrentMember();
-  const [comments, setComments] = useState<Comment[]>([]);
+  const [comments, setComments] = useState<Comment[]>();
   const [members, setMembers] = useState<MemberSummary[]>([]);
   const episodeId = getSelectedEpisodeId();
 
@@ -50,69 +50,65 @@ function CommentPage() {
   const onFinish = async (values: CommentPayload) => {
     const result = await createComment(member?.ID, episodeId, values);
     if (result.status) {
-      messageApi.open({
-        type: "success",
-        content: "บันทึกข้อมูลสำเร็จ",
-      });
+      showSuccess("คอมเมนต์ของคุณถูกเผยแพร่เรียบร้อยแล้ว");
+      form.resetFields();
       setTimeout(() => window.location.reload(), 500);
     } else {
-      messageApi.open({
-        type: "error",
-        content: "บันทึกข้อมูลไม่สำเร็จ",
-      });
+      showError("บันทึกข้อมูลไม่สำเร็จ");
     }
-    message.success("คอมเมนต์ของคุณถูกเผยแพร่เรียบร้อยแล้ว");
-    form.resetFields();
   };
 
   return (
-    <Layout className="bg-color">
-      <Content>
-        <div>
-          <div className="content-style">
-            <Form form={form} onFinish={onFinish}>
-              <Form.Item name="Message">
-                <TextArea
-                  className="textarea-style"
-                  showCount
-                  maxLength={500}
-                  placeholder="Input allowed up to 500 characters"
-                />
-              </Form.Item>
-              <Form.Item>
-                <Button
-                  className="submit-style"
-                  type="primary"
-                  htmlType="submit"
-                >
-                  Post
-                </Button>
-              </Form.Item>
-            </Form>
-            <div>
-              <div>
-                <Divider orientation="left">
-                  <p>Comment</p>
-                </Divider>
-              </div>
-              <div>
-                {comments.map((comment) => (
-                  <div key={comment.ID}>
-                    <Card className="card-color">
-                      <h4 style={{ color: "#6844F8" }}>
-                        {getUsernameOf(comment.MemberID)}
-                      </h4>
-                      <div>{comment.Message}</div>
-                    </Card>
-                    <Divider></Divider>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </Content>
-    </Layout>
+    <PageShell
+      hero={
+        <>
+          <Link to="/Home/cartoon/episodes" className="comment-back">
+            กลับไปอ่านตอนนี้
+          </Link>
+          <h1 className="page-title">คอมเมนต์</h1>
+        </>
+      }
+    >
+      {contextHolder}
+      <section className="panel">
+        <Form
+          form={form}
+          layout="vertical"
+          requiredMark={false}
+          onFinish={onFinish}
+        >
+          <Form.Item
+            name="Message"
+            label="คิดยังไงกับตอนนี้"
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: "พิมพ์ข้อความก่อนโพสต์",
+              },
+            ]}
+          >
+            <TextArea rows={4} showCount maxLength={500} />
+          </Form.Item>
+          <button type="submit" className="btn">
+            โพสต์คอมเมนต์
+          </button>
+        </Form>
+      </section>
+      {comments?.length === 0 && (
+        <p className="comment-empty">
+          ยังไม่มีคอมเมนต์ เริ่มคุยเป็นคนแรกได้เลย
+        </p>
+      )}
+      <ul className="comments">
+        {comments?.map((comment) => (
+          <li key={comment.ID}>
+            <h2>{getUsernameOf(comment.MemberID)}</h2>
+            <p>{comment.Message}</p>
+          </li>
+        ))}
+      </ul>
+    </PageShell>
   );
 }
 
