@@ -38,6 +38,36 @@ export interface Episode {
   Pictures: string;
 }
 
+/** An episode in the list of its cartoon. */
+export interface ListedEpisode extends Episode {
+  /** Free, bought, or published by the member. */
+  CanRead: boolean;
+}
+
+/** A cartoon with the episode that the member read last, if it still exists. */
+export interface ReadCartoon extends Cartoon {
+  EpisodeID: number | null;
+  Epnumber: number | null;
+}
+
+/** A cartoon of the member with the coins it earned. */
+export interface PublishedCartoon extends Cartoon {
+  Sales: number;
+  Earned: number;
+}
+
+/** Tells about a new episode of a followed cartoon. */
+export interface Notification {
+  EpisodeID: number;
+  Epnumber: number;
+  Title: string;
+  Thumbnail: string;
+  CreatedAt: string;
+  CartoonID: number;
+  CartoonTitle: string;
+  IsNew: boolean;
+}
+
 export interface Category {
   ID: number;
   Type: string;
@@ -46,6 +76,7 @@ export interface Category {
 export interface Comment {
   ID: number;
   Message: string;
+  Datetime: string;
   MemberID: number | null;
 }
 

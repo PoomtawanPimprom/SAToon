@@ -14,3 +14,18 @@ Environment variables, all optional:
 After 10 logins for one username or 100 from one address within 15 minutes, the
 API answers 429. The address is that of the connection, so behind a reverse
 proxy all visitors count as one: raise `loginsPerAddress` in that case.
+
+The author gets 70% of the price of each episode sold, rounded down
+(`authorPercent` in `backend/controller/paymentEp.go`). Episodes and series
+that somebody bought cannot be deleted.
+
+## Frontend settings
+
+`REACT_APP_API_URL` is the address of the API, read when the frontend is built.
+Default: `http://localhost:8080`.
+
+## Tests
+
+- Backend: `go test ./...` in `backend`. SQLite needs cgo, so a C compiler such
+  as gcc has to be installed. The tests use a database of their own.
+- Frontend: `npm test` in `frontend`.

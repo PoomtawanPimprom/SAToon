@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Input, Form } from "antd";
+import dayjs from "dayjs";
 import { Link } from "react-router";
 import "./comment.css";
 import PageShell from "../../component/PageShell";
@@ -9,9 +10,12 @@ import { Comment, MemberSummary } from "../../../interfaces/models";
 import { CommentPayload } from "../../../interfaces/payloads";
 import {
   createComment,
+  deleteComment,
   getCommentsByEpisode,
 } from "../../../services/https/comments";
 import { getMembers } from "../../../services/https/members";
+import { confirmDialog } from "../../../utils/dialogs";
+import { errorText } from "../../../utils/errorText";
 import { getSelectedEpisodeId } from "../../../utils/session";
 
 const { TextArea } = Input;
@@ -24,16 +28,17 @@ function CommentPage() {
   const [members, setMembers] = useState<MemberSummary[]>([]);
   const episodeId = getSelectedEpisodeId();
 
+  const loadComments = useCallback(async () => {
+    const result = await getCommentsByEpisode(episodeId);
+    if (result) {
+      setComments(result);
+    }
+  }, [episodeId]);
+
   useEffect(() => {
     if (!member?.ID) {
       return;
     }
-    const loadComments = async () => {
-      const result = await getCommentsByEpisode(episodeId);
-      if (result) {
-        setComments(result);
-      }
-    };
     const loadMembers = async () => {
       const result = await getMembers();
       if (result) {
@@ -42,7 +47,7 @@ function CommentPage() {
     };
     loadComments();
     loadMembers();
-  }, [member?.ID, episodeId]);
+  }, [member?.ID, loadComments]);
 
   const getUsernameOf = (memberId: number | null) =>
     members.find((user) => user.ID === memberId)?.Username;
@@ -52,9 +57,26 @@ function CommentPage() {
     if (result.status) {
       showSuccess("คอมเมนต์ของคุณถูกเผยแพร่เรียบร้อยแล้ว");
       form.resetFields();
-      setTimeout(() => window.location.reload(), 500);
+      loadComments();
     } else {
-      showError("บันทึกข้อมูลไม่สำเร็จ");
+      showError(errorText(result.message, "โพสต์ไม่สำเร็จ ลองใหม่อีกครั้ง"));
+    }
+  };
+
+  const remove = async (comment: Comment) => {
+    const confirmed = await confirmDialog(
+      "ลบคอมเมนต์นี้?",
+      "กู้คืนไม่ได้",
+      "ลบคอมเมนต์",
+    );
+    if (!confirmed) {
+      return;
+    }
+    const result = await deleteComment(comment.ID);
+    if (result.status) {
+      loadComments();
+    } else {
+      showError(errorText(result.message, "ลบไม่สำเร็จ ลองใหม่อีกครั้ง"));
     }
   };
 
@@ -103,7 +125,21 @@ function CommentPage() {
       <ul className="comments">
         {comments?.map((comment) => (
           <li key={comment.ID}>
-            <h2>{getUsernameOf(comment.MemberID)}</h2>
+            <div className="comment-head">
+              <h2>{getUsernameOf(comment.MemberID)}</h2>
+              <time dateTime={comment.Datetime}>
+                {dayjs(comment.Datetime).format("DD/MM/YYYY HH:mm")}
+              </time>
+              {(member?.IsAdmin || member?.ID === comment.MemberID) && (
+                <button
+                  type="button"
+                  className="btn btn--text"
+                  onClick={() => remove(comment)}
+                >
+                  ลบ
+                </button>
+              )}
+            </div>
             <p>{comment.Message}</p>
           </li>
         ))}

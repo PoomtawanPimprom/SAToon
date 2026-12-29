@@ -69,7 +69,8 @@
   padding: 0 22px;
 }
 
-.topmenu-burger {
+.topmenu-round {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,7 +84,7 @@
   cursor: pointer;
 }
 
-.topmenu-burger:hover {
+.topmenu-round:hover {
   background: var(--magenta-dark);
 }
 
@@ -96,5 +97,14 @@
   .topmenu-logo img {
     width: 60px;
     height: 60px;
+  }
+
+  .topmenu-actions {
+    gap: 4px;
+  }
+
+  .topmenu-publish {
+    padding: 0 16px;
+    font-size: 16px;
   }
 }

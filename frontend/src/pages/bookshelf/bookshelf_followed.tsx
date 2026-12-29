@@ -25,7 +25,6 @@ function BookshelfFollowed() {
           key={index}
           title={cartoon.Title}
           thumbnail={cartoon.Square_Thumbnail}
-          createdAt={cartoon.CreatedAt}
           onClick={() => openCartoon(cartoon.ID)}
         />
       ))}

@@ -5,6 +5,7 @@ import { Episode } from "../../../interfaces/models";
 
 interface EpisodeListItemProps {
   episode: Episode;
+  /** Can be read: bought, free, or an own work. */
   isBought: boolean;
   /** Balance of the member; undefined until it has been loaded. */
   coins: number | undefined;

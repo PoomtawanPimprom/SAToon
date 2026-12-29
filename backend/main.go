@@ -1,4 +1,5 @@
 package main
+
 import (
 	"log"
 	"os"
@@ -16,6 +17,10 @@ func main() {
 		log.Fatal(err)
 	}
 	entity.SetupDatabase()
+	setupRouter().Run()
+}
+
+func setupRouter() *gin.Engine {
 	r := gin.Default()
 	// Take the client's address from the connection: headers can be forged, and
 	// the login limit counts per address.
@@ -37,7 +42,11 @@ func main() {
 	api.GET("/episodes/:ID", controller.GetEpisodeByID)
 	api.GET("/episode/:ID", controller.GetChapterByID)
 	api.POST("/episodes/:ID", controller.CreateEpisodes)
-	api.POST("/cartoons/:ID/:categoriesID", controller.RequireSelf("ID"), controller.CreateSeries)
+	api.PUT("/episode/:ID", controller.UpdateEpisode)
+	api.DELETE("/episode/:ID", controller.DeleteEpisode)
+	api.PUT("/cartoon/:ID", controller.UpdateSeries)
+	api.DELETE("/cartoon/:ID", controller.DeleteSeries)
+	api.POST("/cartoons/:ID", controller.RequireSelf("ID"), controller.CreateSeries)
 	//Page.paymentCoin
 	api.GET("/package", controller.PackageCoin)
 	api.POST("/package/:ID/:ID_package", controller.RequireSelf("ID"), controller.RequestTopUp)
@@ -48,18 +57,17 @@ func main() {
 	//Page.Catagories
 	api.GET("/categories", controller.GetCategories)
 	api.GET("/cartoons/:ID", controller.RequireSelf("ID"), controller.GetCartoon)
-	
+
 	//Page.Dashboard
 	api.GET("/home", controller.GetCartoonToDashboard)
 
 	//Page.paymentEpisode
-	api.GET("/paymentEP/:member_ID/:ID_E", controller.RequireSelf("member_ID"), controller.CheckPaymentEP)
 	api.POST("/PaymentEP/:member_ID/:ID_E", controller.RequireSelf("member_ID"), controller.UpdatePaymentEp)
 
 	//Page.Comment
 	api.POST("/comments/:ID/:IDep", controller.RequireSelf("ID"), controller.CreateComment)
 	api.GET("/comments/:ID", controller.GetComment)
-	api.GET("/members/:ID", controller.GetUsernameByMemberID)
+	api.DELETE("/comments/:ID", controller.DeleteComment)
 
 	//Page.Bookshelf/follow
 	api.GET("/bookshelf/follow/:ID", controller.RequireSelf("ID"), controller.GetCartoonFollowByID)
@@ -67,6 +75,10 @@ func main() {
 	api.POST("/bookshelf/follows/:memberID/:cartoonID", controller.RequireSelf("memberID"), controller.CreateFollow)
 	api.GET("/bookshelf/followsCheck/:memberID/:cartoonID", controller.RequireSelf("memberID"), controller.CheckCartoonFollowByID)
 	api.DELETE("/bookshelf/follows/:memberID/:cartoonID", controller.RequireSelf("memberID"), controller.DeleteFollow)
+
+	//Notifications
+	api.GET("/notifications/:memberID", controller.RequireSelf("memberID"), controller.ListNotifications)
+	api.POST("/notifications/:memberID/seen", controller.RequireSelf("memberID"), controller.MarkNotificationsSeen)
 
 	//Page.rating
 	api.POST("/cartoon/ratings/:mem4RatingID/:toon4RatingID", controller.RequireSelf("mem4RatingID"), controller.CreateRating)
@@ -76,20 +88,15 @@ func main() {
 	api.GET("/cartoon/rating", controller.GetCartoonRating1stID)
 	api.GET("/cartoon/ratings2nd", controller.GetCartoonRating2ndID)
 	api.GET("/cartoon/ratings3th", controller.GetCartoonRating3thID)
-	
-	
+
 	//Page.Bookshelf/paymentEpisodes
 	api.GET("/bookshelf/paymentEpisodes/:ID", controller.RequireSelf("ID"), controller.GetCartoonPaymentEpisodesByID)
-	
+
 	//Page.Bookshelf/history
 	api.GET("/bookshelf/history/:memberID", controller.RequireSelf("memberID"), controller.GetCartoonHistoryByID)
-	api.POST("/bookshelf/history/:memberID/:cartoonID", controller.RequireSelf("memberID"), controller.CreateHistory)
+	api.POST("/bookshelf/history/:memberID/:episodeID", controller.RequireSelf("memberID"), controller.CreateHistory)
 
-
-	
-
-	// Run the server
-	r.Run()
+	return r
 }
 
 // CORSMiddleware lets the frontend, and no other site, call the API. The token
@@ -102,7 +109,7 @@ func CORSMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Header("Access-Control-Allow-Origin", origin)
 		c.Header("Access-Control-Allow-Headers", "Content-Type, Authorization")
-		c.Header("Access-Control-Allow-Methods", "POST, OPTIONS, GET, DELETE")
+		c.Header("Access-Control-Allow-Methods", "POST, PUT, OPTIONS, GET, DELETE")
 		if c.Request.Method == "OPTIONS" {
 			c.AbortWithStatus(204)
 			return

@@ -25,6 +25,7 @@ function BookshelfBought() {
           key={index}
           title={episode.Title}
           thumbnail={episode.Thumbnail}
+          note={`ตอนที่ ${episode.Epnumber}`}
           onClick={() => openEpisode(episode.ID)}
         />
       ))}

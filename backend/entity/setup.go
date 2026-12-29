@@ -33,6 +33,13 @@ func SetupDatabase() {
 		panic("failed to connect database")
 	}
 
+	// Titles of episodes were unique over all cartoons in older versions.
+	if migrator := database.Migrator(); migrator.HasIndex(&Episodes{}, "idx_episodes_title") {
+		if err := migrator.DropIndex(&Episodes{}, "idx_episodes_title"); err != nil {
+			panic("failed to allow equal episode titles: " + err.Error())
+		}
+	}
+
 	// Migrate the schema
 
 	database.AutoMigrate(

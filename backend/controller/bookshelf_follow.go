@@ -20,7 +20,8 @@ func CreateFollow(c *gin.Context) {
 		MemberID:  &member.ID,
 		CartoonID: &cartoon.ID,
 	}
-	if err := entity.DB().Create(&f).Error; err != nil {
+	// Following twice changes nothing.
+	if err := entity.DB().Where(f).FirstOrCreate(&f).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

@@ -2,64 +2,66 @@ package controller
 
 import (
 	"net/http"
-
 	"time"
 
 	"github.com/Chinnapatz/ProjectSA/entity"
 	"github.com/gin-gonic/gin"
 )
 
+type commentInput struct {
+	Message string `binding:"required,max=500"`
+}
 
+// POST /comments/:ID/:IDep
 func CreateComment(c *gin.Context) {
-	var message entity.Comment
-	member := currentMember(c)
+	var input commentInput
 	var episode entity.Episodes
-	
-	IDep := c.Param("IDep")
+	member := currentMember(c)
 
-	if err := c.ShouldBindJSON(&message); err != nil {
+	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	if err := entity.DB().Raw("SELECT * FROM episodes WHERE id = ?", IDep).Scan(&episode).Error; err != nil {
+	if tx := entity.DB().Select("id").Where("id = ?", c.Param("IDep")).Limit(1).Find(&episode); tx.RowsAffected == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "episode not found"})
+		return
+	}
+	comment := entity.Comment{
+		MemberID:   &member.ID,
+		Message:    input.Message,
+		Datetime:   time.Now(),
+		EpisodesID: &episode.ID,
+	}
+	if err := entity.DB().Create(&comment).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	 commenttext := entity.Comment{
-		MemberID: 				&member.ID,
-		Message:				message.Message,
-		Datetime: 				time.Now(),
-		EpisodesID: 			&episode.ID,				
-		
-	 }
-	if err := entity.DB().Create(&commenttext).Error; err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-	c.JSON(http.StatusOK, gin.H{"data": message})
+	c.JSON(http.StatusOK, gin.H{"data": comment})
 }
 
+// GetComment lists the comments on an episode.
+// GET /comments/:ID
 func GetComment(c *gin.Context) {
-	var message []entity.Comment
-	idEpisodes := c.Param("ID")
-	if err := entity.DB().Raw("SELECT * FROM comments WHERE episodes_id = ?", idEpisodes).Find(&message).Error; err != nil{
+	comments := []entity.Comment{}
+	if err := entity.DB().Where("episodes_id = ?", c.Param("ID")).Order("id").Find(&comments).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data":message})
+	c.JSON(http.StatusOK, gin.H{"data": comments})
 }
 
-func GetUsernameByMemberID(c *gin.Context) {
-    var username string
-    memberID := c.Param("ID")
-
-    // สร้างคำสั่ง SQL สำหรับ Subquery เพื่อเลือก username จากตาราง members โดยอ้างอิง member_id จากตาราง comments
-    subquerySQL := "SELECT username FROM members WHERE id = ?"
-
-    // ใช้คำสั่ง SQL และ memberID เพื่อเลือก username
-    if err := entity.DB().Raw("SELECT ("+subquerySQL+") as username FROM comments WHERE member_id = ?", memberID).Scan(&username).Error; err != nil {
-        c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-        return
-    }
-    c.JSON(http.StatusOK, gin.H{"data": username})
+// DeleteComment lets members delete their own comments, and admins any.
+// DELETE /comments/:ID
+func DeleteComment(c *gin.Context) {
+	var comment entity.Comment
+	member := currentMember(c)
+	if tx := entity.DB().Where("id = ?", c.Param("ID")).Limit(1).Find(&comment); tx.RowsAffected == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "comment not found"})
+		return
+	}
+	if !isAdmin(member) && (comment.MemberID == nil || *comment.MemberID != member.ID) {
+		forbid(c)
+		return
+	}
+	respondDeleted(c, entity.DB().Unscoped().Delete(&comment).Error)
 }

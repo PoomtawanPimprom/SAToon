@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router";
 import PageShell from "../component/PageShell";
 import Eyes from "../component/Eyes";
 import "./style/style.css";
 import CartoonCard from "./component/CartoonCard";
+import CartoonList from "./component/CartoonList";
 import { useGenres } from "../../hooks/useGenres";
 import { useTopRatedCartoon } from "../../hooks/useTopRatedCartoon";
 import { Cartoon } from "../../interfaces/models";
@@ -103,22 +103,7 @@ function Dashboard() {
       className="home"
       hero={<SearchHero cartoons={cartoons} genreOf={genreOf} />}
     >
-      <h2 className="section-title home-all-title">ทุกเรื่องบน SAToon</h2>
-      <div className="home-all">
-        {cartoons.map((cartoon) => (
-          <CartoonCard
-            key={cartoon.ID}
-            cartoon={cartoon}
-            genre={genreOf(cartoon)}
-          />
-        ))}
-        <div className="home-publish">
-          <p>มีเรื่องของตัวเองไหม</p>
-          <Link to="/Publish" className="btn btn--black">
-            เผยแพร่ผลงาน
-          </Link>
-        </div>
-      </div>
+      <CartoonList cartoons={cartoons} genreOf={genreOf} />
     </PageShell>
   );
 }

@@ -12,16 +12,17 @@ const dialog = Swal.mixin({
   },
 });
 
-/** Asks the user to confirm a payment; resolves to true when accepted. */
-export async function confirmPayment(
+/** Asks the user to confirm an action; resolves to true when accepted. */
+export async function confirmDialog(
   title: string,
   text: string,
+  action: string,
 ): Promise<boolean> {
   const result = await dialog.fire({
     title,
     text,
     showCancelButton: true,
-    confirmButtonText: "ส่งคำขอ",
+    confirmButtonText: action,
     cancelButtonText: "ยกเลิก",
   });
   return result.isConfirmed;

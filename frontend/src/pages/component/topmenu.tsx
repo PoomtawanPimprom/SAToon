@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Dropdown } from "antd";
 import { Link, useLocation, useNavigate } from "react-router";
 import "./styles/topmenu.css";
+import NotificationBell from "./NotificationBell";
 import { getMemberByUsername } from "../../services/https/members";
 import { endSession, getUsername } from "../../utils/session";
 
@@ -14,6 +15,7 @@ function Topmenu() {
   const navigate = useNavigate();
   const currentPath = useLocation().pathname.toLowerCase();
   const [coins, setCoins] = useState<number | null>(null);
+  const [memberId, setMemberId] = useState<number>();
   const [isAdmin, setIsAdmin] = useState(false);
 
   // No dependency list on purpose: the balance is refreshed on every render.
@@ -21,6 +23,7 @@ function Topmenu() {
     const loadCoins = async () => {
       const member = await getMemberByUsername(getUsername());
       if (member) {
+        setMemberId(member.ID);
         setCoins(member.Coins);
         setIsAdmin(Boolean(member.IsAdmin));
       }
@@ -75,8 +78,9 @@ function Topmenu() {
         <Link to="/Publish" className="btn topmenu-publish">
           เผยแพร่ผลงาน
         </Link>
+        <NotificationBell memberId={memberId} />
         <Dropdown menu={{ items: menuItems }} trigger={["click"]}>
-          <button type="button" className="topmenu-burger" aria-label="เมนู">
+          <button type="button" className="topmenu-round" aria-label="เมนู">
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M4 7h16M4 12h16M4 17h16"

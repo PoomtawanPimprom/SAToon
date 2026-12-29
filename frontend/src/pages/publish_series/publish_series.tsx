@@ -1,16 +1,26 @@
 import { useState, useEffect } from "react";
-import { Form, Input, Select, Upload } from "antd";
+import { Form, Input, Select } from "antd";
 import type { UploadFile } from "antd/es/upload/interface";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
+import EpisodeManager from "./component/EpisodeManager";
+import ImageUpload, {
+  toUploadFile,
+  uploadItemProps,
+} from "../component/ImageUpload";
 import PublishLayout from "../component/PublishLayout";
+import "../publish/styles/publish.css";
 import { useCurrentMember } from "../../hooks/useCurrentMember";
 import { useStatusMessage } from "../../hooks/useStatusMessage";
-import {
-  uploadItemProps,
-  useThumbnailUpload,
-} from "../../hooks/useThumbnailUpload";
 import { Category } from "../../interfaces/models";
-import { createSeries, getCategories } from "../../services/https/cartoons";
+import {
+  createSeries,
+  deleteSeries,
+  getCartoonById,
+  getCategories,
+  updateSeries,
+} from "../../services/https/cartoons";
+import { confirmDialog } from "../../utils/dialogs";
+import { errorText } from "../../utils/errorText";
 import { toStoredImage } from "../../utils/toStoredImage";
 
 const { TextArea } = Input;
@@ -20,20 +30,22 @@ const SQUARE_WIDTH = 600;
 const HORIZONTAL_WIDTH = 1200;
 
 interface SeriesFormValues {
-  title?: string;
+  title: string;
   summary?: string;
-  catagories_id?: number;
+  categoriesID: number;
   square_thumbnail: UploadFile[];
   horizontal_Thumbnail: UploadFile[];
 }
 
+/** Creates a series, or changes the one in "?edit=". */
 function PublishSeries() {
   const navigate = useNavigate();
+  const editedId = Number(useSearchParams()[0].get("edit"));
   const member = useCurrentMember();
+  const [form] = Form.useForm<SeriesFormValues>();
   const { contextHolder, showSuccess, showError } = useStatusMessage();
-  const squareThumbnail = useThumbnailUpload();
-  const horizontalThumbnail = useThumbnailUpload();
   const [categories, setCategories] = useState<Category[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     const loadCategories = async () => {
@@ -45,30 +57,98 @@ function PublishSeries() {
     loadCategories();
   }, []);
 
-  const onFinish = async (values: SeriesFormValues) => {
-    const result = await createSeries(member?.ID, values.catagories_id, {
+  useEffect(() => {
+    if (!editedId) {
+      form.resetFields();
+      return;
+    }
+    const loadCartoon = async () => {
+      const cartoon = await getCartoonById(editedId);
+      if (!cartoon) {
+        navigate("/Publish");
+        return;
+      }
+      form.setFieldsValue({
+        title: cartoon.Title,
+        summary: cartoon.Summary,
+        categoriesID: cartoon.CategoriesID ?? undefined,
+        square_thumbnail: [toUploadFile(cartoon.Square_Thumbnail, "ปก")],
+        horizontal_Thumbnail: [
+          toUploadFile(cartoon.Horizontal_Thumbnail, "ปกแนวนอน"),
+        ],
+      });
+    };
+    loadCartoon();
+  }, [editedId, form, navigate]);
+
+  const save = async (values: SeriesFormValues) => {
+    const series = {
       ...values,
-      horizontal_Thumbnail: await toStoredImage(
-        values.horizontal_Thumbnail[0],
-        HORIZONTAL_WIDTH,
-      ),
       square_thumbnail: await toStoredImage(
         values.square_thumbnail[0],
         SQUARE_WIDTH,
       ),
-    });
+      horizontal_Thumbnail: await toStoredImage(
+        values.horizontal_Thumbnail[0],
+        HORIZONTAL_WIDTH,
+      ),
+    };
+    return editedId
+      ? updateSeries(editedId, series)
+      : createSeries(member?.ID, series);
+  };
+
+  const onFinish = async (values: SeriesFormValues) => {
+    setIsSaving(true);
+    try {
+      const result = await save(values);
+      if (result.status) {
+        showSuccess("บันทึกแล้ว");
+        // A new series goes on with its episodes.
+        navigate(`/Publish_Series?edit=${result.message.ID}`);
+      } else {
+        showError(errorText(result.message, "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง"));
+      }
+    } catch {
+      showError("เปิดรูปไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    const confirmed = await confirmDialog(
+      "ลบเรื่องนี้?",
+      "ทุกตอนและคอมเมนต์ของเรื่องนี้จะหายไป กู้คืนไม่ได้",
+      "ลบเรื่องนี้",
+    );
+    if (!confirmed) {
+      return;
+    }
+    const result = await deleteSeries(editedId);
     if (result.status) {
-      showSuccess("บันทึกข้อมูลสำเร็จ");
-      setTimeout(() => navigate("/Publish"), 2000);
+      navigate("/Publish");
     } else {
-      showError("บันทึกข้อมูลไม่สำเร็จ ลองเปลี่ยนชื่อ เพราะชื่อที่มีอยู่แล้วใช้ซ้ำไม่ได้");
+      showError(errorText(result.message, "ลบไม่สำเร็จ ลองใหม่อีกครั้ง"));
     }
   };
 
   return (
-    <PublishLayout title="สร้างเรื่องใหม่">
+    <PublishLayout
+      title={editedId ? "แก้ไขเรื่อง" : "สร้างเรื่องใหม่"}
+      after={
+        editedId > 0 && (
+          <EpisodeManager
+            cartoonId={editedId}
+            showSuccess={showSuccess}
+            showError={showError}
+          />
+        )
+      }
+    >
       {contextHolder}
       <Form
+        form={form}
         className="publish-form"
         layout="vertical"
         requiredMark={false}
@@ -79,21 +159,19 @@ function PublishSeries() {
             {...uploadItemProps}
             name="square_thumbnail"
             label="ปกสี่เหลี่ยมจัตุรัส"
-            rules={[{ required: true, message: "เลือกรูปปก" }]}
+            rules={[{ required: true, type: "array", message: "เลือกรูปปก" }]}
           >
-            <Upload {...squareThumbnail.uploadProps}>
-              {squareThumbnail.uploadButton}
-            </Upload>
+            <ImageUpload />
           </Form.Item>
           <Form.Item
             {...uploadItemProps}
             name="horizontal_Thumbnail"
             label="ปกแนวนอน"
-            rules={[{ required: true, message: "เลือกรูปปกแนวนอน" }]}
+            rules={[
+              { required: true, type: "array", message: "เลือกรูปปกแนวนอน" },
+            ]}
           >
-            <Upload {...horizontalThumbnail.uploadProps}>
-              {horizontalThumbnail.uploadButton}
-            </Upload>
+            <ImageUpload />
           </Form.Item>
         </div>
         <div className="publish-form-fields">
@@ -107,28 +185,37 @@ function PublishSeries() {
             <Input />
           </Form.Item>
           <Form.Item
-            name="catagories_id"
+            name="categoriesID"
             label="แนว"
             rules={[{ required: true, message: "เลือกแนวของเรื่อง" }]}
           >
             <Select
               showSearch
               placeholder="เลือกแนว"
-              optionFilterProp="children"
-            >
-              {categories.map((category) => (
-                <Select.Option key={category.ID} value={category.ID}>
-                  {category.Type}
-                </Select.Option>
-              ))}
-            </Select>
+              optionFilterProp="label"
+              options={categories.map(({ ID, Type }) => ({
+                value: ID,
+                label: Type,
+              }))}
+            />
           </Form.Item>
           <Form.Item name="summary" label="เรื่องย่อ">
             <TextArea rows={8} />
           </Form.Item>
-          <button type="submit" className="btn">
-            สร้างเรื่อง
-          </button>
+          <div className="publish-form-row">
+            <button type="submit" className="btn" disabled={isSaving}>
+              {isSaving
+                ? "กำลังบันทึก"
+                : editedId
+                  ? "บันทึกการแก้ไข"
+                  : "สร้างเรื่อง"}
+            </button>
+            {editedId > 0 && (
+              <button type="button" className="btn btn--text" onClick={remove}>
+                ลบเรื่องนี้
+              </button>
+            )}
+          </div>
         </div>
       </Form>
     </PublishLayout>
