@@ -1,11 +1,12 @@
 import { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Link, useParams } from "react-router";
 import "./style/style.css";
 
 import PageShell from "../component/PageShell";
 import EpisodeListItem from "./component/EpisodeListItem";
 import { useCurrentMember } from "../../hooks/useCurrentMember";
 import { useGenres } from "../../hooks/useGenres";
+import { useStatusMessage } from "../../hooks/useStatusMessage";
 import { Cartoon, ListedEpisode, ReadCartoon } from "../../interfaces/models";
 import {
   checkFollow,
@@ -22,19 +23,15 @@ import {
 } from "../../services/https/ratings";
 import { showPaymentError, showPaymentSuccess } from "../../utils/dialogs";
 import { errorText } from "../../utils/errorText";
-import {
-  getSelectedCartoonId,
-  setSelectedEpisodeId,
-} from "../../utils/session";
+import { episodePath } from "../../utils/paths";
 
 function CartoonPage() {
-  const navigate = useNavigate();
-  // Changes with every navigation, also from a notification on this page.
-  const { key } = useLocation();
+  const cartoonId = Number(useParams().cartoonId);
+  const { contextHolder, showSuccess, showError } = useStatusMessage();
   const member = useCurrentMember();
   const memberId = member?.ID;
   const genreOf = useGenres();
-  const [cartoon, setCartoon] = useState<Cartoon>();
+  const [cartoon, setCartoon] = useState<Cartoon | null>();
   const [episodes, setEpisodes] = useState<ListedEpisode[]>();
   const [lastRead, setLastRead] = useState<ReadCartoon>();
   const [isFollowed, setIsFollowed] = useState(false);
@@ -42,9 +39,8 @@ function CartoonPage() {
 
   useEffect(() => {
     let isCurrent = true;
-    const cartoonId = getSelectedCartoonId();
     getCartoonById(cartoonId).then(
-      (result) => isCurrent && setCartoon(result || undefined),
+      (result) => isCurrent && setCartoon(result || null),
     );
     getEpisodesByCartoon(cartoonId).then(
       (result) => isCurrent && setEpisodes(result || []),
@@ -52,11 +48,10 @@ function CartoonPage() {
     return () => {
       isCurrent = false;
     };
-  }, [key]);
+  }, [cartoonId]);
 
-  const cartoonId = cartoon?.ID;
   useEffect(() => {
-    if (!memberId || !cartoonId) {
+    if (!memberId) {
       return;
     }
     let isCurrent = true;
@@ -85,9 +80,13 @@ function CartoonPage() {
     }
   };
 
-  const openEpisode = (episodeId: number) => {
-    setSelectedEpisodeId(episodeId);
-    navigate("/Home/cartoon/episodes");
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      showSuccess("คัดลอกลิงก์แล้ว ส่งให้เพื่อนได้เลย");
+    } catch {
+      showError("คัดลอกไม่ได้ ให้คัดลอกจากช่องที่อยู่เว็บแทน");
+    }
   };
 
   const toggleFollow = () => {
@@ -121,13 +120,12 @@ function CartoonPage() {
         <p className="cartoon-summary">{cartoon.Summary}</p>
         <div className="cartoon-actions">
           {lastRead?.EpisodeID && (
-            <button
-              type="button"
+            <Link
+              to={episodePath(cartoonId, lastRead.EpisodeID)}
               className="btn btn--black"
-              onClick={() => openEpisode(lastRead.EpisodeID as number)}
             >
               อ่านต่อ ตอนที่ {lastRead.Epnumber}
-            </button>
+            </Link>
           )}
           <button
             type="button"
@@ -154,13 +152,34 @@ function CartoonPage() {
             </svg>
             {isLiked ? "ถูกใจแล้ว" : "ถูกใจ"}
           </button>
+          <button
+            type="button"
+            className="btn btn--text cartoon-share"
+            onClick={copyLink}
+          >
+            คัดลอกลิงก์
+          </button>
         </div>
       </div>
     </div>
   );
 
+  if (cartoon === null) {
+    return (
+      <PageShell hero={<h1 className="page-title">ไม่เจอเรื่องนี้</h1>}>
+        <section className="panel empty">
+          <p>เรื่องนี้อาจถูกลบไปแล้ว หรือลิงก์ไม่ครบ</p>
+          <Link to="/Home" className="btn">
+            เลือกเรื่องอื่น
+          </Link>
+        </section>
+      </PageShell>
+    );
+  }
+
   return (
     <PageShell hero={hero}>
+      {contextHolder}
       <section className="panel">
         <h2 className="section-title cartoon-episodes-title">ตอนทั้งหมด</h2>
         <p className="cartoon-hint">
@@ -174,7 +193,7 @@ function CartoonPage() {
               episode={episode}
               isBought={episode.CanRead}
               coins={member?.Coins}
-              onOpen={() => openEpisode(episode.ID)}
+              readPath={episodePath(cartoonId, episode.ID)}
               onBuy={() => handleBuy(episode)}
             />
           ))}

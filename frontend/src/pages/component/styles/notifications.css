@@ -27,27 +27,22 @@
   list-style: none;
 }
 
-.notifications button {
+.notifications a {
   display: flex;
   align-items: center;
   gap: 14px;
-  width: 100%;
   padding: 8px;
-  border: 0;
   border-radius: 16px;
-  background: none;
   color: #000;
-  font: inherit;
   line-height: 1.4;
-  text-align: left;
-  cursor: pointer;
+  text-decoration: none;
 }
 
-.notifications button:hover {
+.notifications a:hover {
   background: var(--mint-pale);
 }
 
-.notifications button:focus-visible {
+.notifications a:focus-visible {
   outline-offset: -4px;
 }
 

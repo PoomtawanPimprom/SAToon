@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { Cartoon } from "../../../interfaces/models";
-import { setSelectedCartoonId } from "../../../utils/session";
+import { cartoonPath } from "../../../utils/paths";
 
 interface CartoonCardProps {
   cartoon: Cartoon;
@@ -14,9 +14,8 @@ interface CartoonCardProps {
 function CartoonCard({ cartoon, genre, rank, large }: CartoonCardProps) {
   return (
     <Link
-      to="/Home/cartoon"
+      to={cartoonPath(cartoon.ID)}
       className={large ? "cartoon-card cartoon-card--large" : "cartoon-card"}
-      onClick={() => setSelectedCartoonId(cartoon.ID)}
     >
       <img className="cover" src={cartoon.Square_Thumbnail} alt="" />
       <span className="cartoon-card-text">

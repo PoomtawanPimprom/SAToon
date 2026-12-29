@@ -1,3 +1,4 @@
+import { loginPath } from "../../utils/paths";
 import { endSession, getToken } from "../../utils/session";
 
 const API_URL = process.env.REACT_APP_API_URL ?? "http://localhost:8080";
@@ -34,7 +35,8 @@ async function request<T>(
   // Only a missing, invalid or expired token is answered with 401.
   if (response.status === 401) {
     endSession();
-    window.location.assign("/");
+    const { pathname, search } = window.location;
+    window.location.assign(loginPath(pathname + search));
   }
   return response.json();
 }

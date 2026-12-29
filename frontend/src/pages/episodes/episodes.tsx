@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import PageShell from "../component/PageShell";
 import "./style/episodes.css";
 import { useCurrentMember } from "../../hooks/useCurrentMember";
@@ -9,17 +9,14 @@ import {
   getEpisodeById,
   getEpisodesByCartoon,
 } from "../../services/https/episodes";
-import {
-  getSelectedEpisodeId,
-  setSelectedCartoonId,
-  setSelectedEpisodeId,
-} from "../../utils/session";
+import { cartoonPath, commentsPath, episodePath } from "../../utils/paths";
 import { splitPictures } from "../../utils/splitPictures";
 
 function EpisodePage() {
   const navigate = useNavigate();
-  // Changes with every navigation, also from one episode to the next.
-  const { key } = useLocation();
+  const params = useParams();
+  const cartoonId = Number(params.cartoonId);
+  const episodeId = Number(params.episodeId);
   const memberId = useCurrentMember()?.ID;
   const [episode, setEpisode] = useState<Episode>();
   const [siblings, setSiblings] = useState<ListedEpisode[]>([]);
@@ -28,20 +25,23 @@ function EpisodePage() {
     let isCurrent = true;
     const loadEpisode = async () => {
       // The API returns the single episode wrapped in a list.
-      const result = await getEpisodeById(getSelectedEpisodeId());
+      const result = await getEpisodeById(episodeId);
       if (!isCurrent) {
         return;
       }
       if (!result || result.length === 0) {
         // Most likely an episode that was not bought.
-        navigate("/Home/cartoon");
+        navigate(cartoonPath(cartoonId), { replace: true });
+        return;
+      }
+      const ownCartoonId = result[0].CartoonID;
+      if (ownCartoonId && ownCartoonId !== cartoonId) {
+        navigate(episodePath(ownCartoonId, episodeId), { replace: true });
         return;
       }
       setEpisode(result[0]);
       window.scrollTo(0, 0);
-      // The bookshelf opens episodes without selecting their cartoon.
-      setSelectedCartoonId(result[0].CartoonID ?? undefined);
-      const list = await getEpisodesByCartoon(result[0].CartoonID);
+      const list = await getEpisodesByCartoon(cartoonId);
       if (isCurrent) {
         setSiblings(list || []);
       }
@@ -50,7 +50,7 @@ function EpisodePage() {
     return () => {
       isCurrent = false;
     };
-  }, [key, navigate]);
+  }, [cartoonId, episodeId, navigate]);
 
   useEffect(() => {
     if (memberId && episode) {
@@ -69,15 +69,11 @@ function EpisodePage() {
   ) =>
     target &&
     (target.CanRead ? (
-      <Link
-        to="/Home/cartoon/episodes"
-        className={className}
-        onClick={() => setSelectedEpisodeId(target.ID)}
-      >
+      <Link to={episodePath(cartoonId, target.ID)} className={className}>
         {label}
       </Link>
     ) : (
-      <Link to="/Home/cartoon" className={className}>
+      <Link to={cartoonPath(cartoonId)} className={className}>
         ซื้อตอนที่ {target.Epnumber}
       </Link>
     ));
@@ -108,12 +104,12 @@ function EpisodePage() {
             {renderLink(previous, "ตอนก่อนหน้า", "btn btn--white")}
             {renderLink(next, "ตอนถัดไป", "btn")}
             <Link
-              to="/Home/cartoon/episodes/comment"
+              to={commentsPath(cartoonId, episode.ID)}
               className="btn btn--black"
             >
               อ่านคอมเมนต์
             </Link>
-            <Link to="/Home/cartoon" className="btn btn--text">
+            <Link to={cartoonPath(cartoonId)} className="btn btn--text">
               กลับไปหน้าเรื่อง
             </Link>
           </nav>

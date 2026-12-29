@@ -43,6 +43,14 @@
   margin-top: 22px;
 }
 
+.cartoon-share {
+  color: #fff;
+}
+
+.cartoon-share:hover {
+  color: var(--mint);
+}
+
 .cartoon-episodes-title {
   margin-bottom: 2px;
 }

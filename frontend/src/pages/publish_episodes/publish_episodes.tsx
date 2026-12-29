@@ -17,7 +17,6 @@ import {
   updateEpisode,
 } from "../../services/https/episodes";
 import { errorText } from "../../utils/errorText";
-import { getSelectedCartoonId } from "../../utils/session";
 import { splitPictures } from "../../utils/splitPictures";
 import { toStoredImage } from "../../utils/toStoredImage";
 
@@ -33,22 +32,24 @@ interface EpisodeFormValues {
   pictures: UploadFile[];
 }
 
-/** Adds an episode to the selected cartoon, or changes the one in "?edit=". */
+/** Adds an episode to the cartoon in "?cartoon=", or changes the one in "?edit=". */
 function PublishEpisodes() {
   const navigate = useNavigate();
-  const editedId = Number(useSearchParams()[0].get("edit"));
+  const [params] = useSearchParams();
+  const editedId = Number(params.get("edit"));
+  const newEpisodeOf = params.get("cartoon");
   const [form] = Form.useForm<EpisodeFormValues>();
   const { contextHolder, showError } = useStatusMessage();
   const [cartoon, setCartoon] = useState<Cartoon>();
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    const loadCartoon = async (
-      cartoonId: number | string | null | undefined,
-    ) => {
+    const loadCartoon = async (cartoonId: number | string | null) => {
       const result = await getCartoonById(cartoonId);
       if (result) {
         setCartoon(result);
+      } else {
+        navigate("/Publish");
       }
     };
     const loadEpisode = async () => {
@@ -69,7 +70,7 @@ function PublishEpisodes() {
       });
     };
     const suggestNumber = async () => {
-      const episodes = await getEpisodesByCartoon(getSelectedCartoonId());
+      const episodes = await getEpisodesByCartoon(newEpisodeOf);
       const last = (episodes || []).slice(-1)[0];
       form.setFieldsValue({ epnumber: last ? last.Epnumber + 1 : 1 });
     };
@@ -77,10 +78,10 @@ function PublishEpisodes() {
     if (editedId) {
       loadEpisode();
     } else {
-      loadCartoon(getSelectedCartoonId());
+      loadCartoon(newEpisodeOf);
       suggestNumber();
     }
-  }, [editedId, form, navigate]);
+  }, [editedId, newEpisodeOf, form, navigate]);
 
   const save = async (values: EpisodeFormValues) => {
     const pages = await Promise.all(

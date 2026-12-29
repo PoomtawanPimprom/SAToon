@@ -1,14 +1,16 @@
 import { Form, Input } from "antd";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import AuthLayout from "../component/AuthLayout";
 import { useStatusMessage } from "../../hooks/useStatusMessage";
 import { LoginPayload } from "../../interfaces/payloads";
 import { login } from "../../services/https/members";
+import { pageAfterLogin } from "../../utils/paths";
 import { startSession } from "../../utils/session";
 
 function Login() {
   const navigate = useNavigate();
+  const { search } = useLocation();
   const [form] = Form.useForm();
   const { contextHolder, showSuccess, showError } = useStatusMessage();
 
@@ -17,7 +19,7 @@ function Login() {
     if (result.status) {
       startSession(values.Username, result.message.Token);
       showSuccess("เข้าสู่ระบบสำเร็จ");
-      setTimeout(() => navigate("/Home"), 2000);
+      setTimeout(() => navigate(pageAfterLogin(search)), 2000);
     } else {
       showError(
         result.message?.startsWith("too many attempts")
@@ -58,7 +60,7 @@ function Login() {
         </button>
       </Form>
       <p className="auth-switch">
-        ยังไม่มีบัญชี <Link to="/Register">สมัครสมาชิก</Link>
+        ยังไม่มีบัญชี <Link to={`/Register${search}`}>สมัครสมาชิก</Link>
       </p>
     </AuthLayout>
   );
