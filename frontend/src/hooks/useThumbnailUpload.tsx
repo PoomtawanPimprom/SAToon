@@ -2,12 +2,15 @@ import { useState } from "react";
 import { PlusOutlined } from "@ant-design/icons";
 import type { UploadProps } from "antd/es/upload";
 import type { UploadFile } from "antd/es/upload/interface";
-import { readFileAsDataUrl } from "../utils/readFileAsDataUrl";
 
-const attachPreview = async (file: UploadFile) => {
-  if (!file.url && !file.preview) {
-    file.preview = await readFileAsDataUrl(file.originFileObj as Blob);
-  }
+/**
+ * Props of a Form.Item around an antd `Upload`: its value is the list of files,
+ * which stay in the browser until the form is sent.
+ */
+export const uploadItemProps = {
+  valuePropName: "fileList",
+  initialValue: [],
+  getValueFromEvent: ({ fileList }: { fileList: UploadFile[] }) => fileList,
 };
 
 /**
@@ -20,8 +23,9 @@ export function useThumbnailUpload() {
 
   const uploadProps: UploadProps = {
     listType: "picture-card",
-    fileList,
-    onPreview: attachPreview,
+    accept: "image/*",
+    maxCount: 1,
+    beforeUpload: () => false,
     onChange: ({ fileList: newFileList }) => setFileList(newFileList),
   };
 

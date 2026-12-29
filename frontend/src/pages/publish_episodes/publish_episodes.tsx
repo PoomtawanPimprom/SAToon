@@ -1,25 +1,29 @@
 import { useState, useEffect } from "react";
 import { Form, Input, InputNumber, Upload } from "antd";
-import type { UploadChangeParam } from "antd/es/upload";
+import type { UploadFile } from "antd/es/upload/interface";
 import { useNavigate } from "react-router";
 import PublishLayout from "../component/PublishLayout";
 import { useStatusMessage } from "../../hooks/useStatusMessage";
-import { useThumbnailUpload } from "../../hooks/useThumbnailUpload";
+import {
+  uploadItemProps,
+  useThumbnailUpload,
+} from "../../hooks/useThumbnailUpload";
 import { Cartoon } from "../../interfaces/models";
 import { getCartoonById } from "../../services/https/cartoons";
 import { createEpisode } from "../../services/https/episodes";
 import { getSelectedCartoonId } from "../../utils/session";
+import { toStoredImage } from "../../utils/toStoredImage";
 
-const THUMBNAIL_UPLOAD_URL = "http://localhost:3000/Publish_Ep";
-const PICTURES_UPLOAD_URL =
-  "https://run.mocky.io/v3/435e224c-44fb-4773-9faf-380c5e6a2188";
+/** Widths in pixels at which the pictures are stored. */
+const THUMBNAIL_WIDTH = 400;
+const PAGE_WIDTH = 1000;
 
 interface EpisodeFormValues {
   title?: string;
   epnumber?: number;
   price?: number;
-  thumbnail: UploadChangeParam;
-  pictures: UploadChangeParam;
+  thumbnail: UploadFile[];
+  pictures: UploadFile[];
 }
 
 function PublishEpisodes() {
@@ -39,17 +43,19 @@ function PublishEpisodes() {
   }, []);
 
   const onFinish = async (values: EpisodeFormValues) => {
+    const pages = await Promise.all(
+      values.pictures.map((file) => toStoredImage(file, PAGE_WIDTH)),
+    );
     const result = await createEpisode(cartoon?.ID, {
       ...values,
-      pictures: values.pictures.fileList.map((file) => file.thumbUrl).join(","),
-      thumbnail: values.thumbnail.file.thumbUrl,
+      pictures: pages.join(","),
+      thumbnail: await toStoredImage(values.thumbnail[0], THUMBNAIL_WIDTH),
     });
     if (result.status) {
       showSuccess("บันทึกข้อมูลสำเร็จ");
       setTimeout(() => navigate("/Home"), 2000);
     } else {
-      showError("บันทึกข้อมูลไม่สำเร็จ");
-      setTimeout(() => window.location.reload(), 800);
+      showError("บันทึกข้อมูลไม่สำเร็จ ลองเปลี่ยนชื่อ เพราะชื่อที่มีอยู่แล้วใช้ซ้ำไม่ได้");
     }
   };
 
@@ -64,11 +70,12 @@ function PublishEpisodes() {
       >
         <div className="publish-form-pictures">
           <Form.Item
+            {...uploadItemProps}
             name="thumbnail"
             label="ปกตอน"
             rules={[{ required: true, message: "เลือกรูปปกตอน" }]}
           >
-            <Upload action={THUMBNAIL_UPLOAD_URL} {...thumbnail.uploadProps}>
+            <Upload {...thumbnail.uploadProps}>
               {thumbnail.uploadButton}
             </Upload>
           </Form.Item>
@@ -100,11 +107,17 @@ function PublishEpisodes() {
             </Form.Item>
           </div>
           <Form.Item
+            {...uploadItemProps}
             name="pictures"
             label="หน้าการ์ตูน"
             rules={[{ required: true, message: "เลือกรูปอย่างน้อย 1 หน้า" }]}
           >
-            <Upload action={PICTURES_UPLOAD_URL} listType="picture">
+            <Upload
+              accept="image/*"
+              multiple
+              beforeUpload={() => false}
+              listType="picture"
+            >
               <button type="button" className="btn btn--black">
                 เลือกรูป
               </button>
