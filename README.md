@@ -19,6 +19,12 @@ The author gets 70% of the price of each episode sold, rounded down
 (`authorPercent` in `backend/controller/paymentEp.go`). Episodes and series
 that somebody bought cannot be deleted.
 
+## Database
+
+The backend keeps its data in `ProjectSA.db`, in the folder it is started from.
+It creates the file, with the genres and coin packages, when there is none. The
+file holds the data of members, so git ignores it: back it up yourself.
+
 ## Frontend settings
 
 `REACT_APP_API_URL` is the address of the API, read when the frontend is built.

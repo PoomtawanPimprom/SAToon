@@ -32,7 +32,6 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	entity.SetupDatabase()
-	entity.DB().Create(&entity.Categories{Type: "Drama"})
 	router = setupRouter()
 	os.Exit(m.Run())
 }
@@ -106,6 +105,16 @@ func newCartoon(t *testing.T, author entity.Member, name string) int {
 func newEpisode(t *testing.T, author entity.Member, cartoon, number, price int) int {
 	t.Helper()
 	return idOf(ok(t, author, "POST", fmt.Sprintf("/episodes/%d", cartoon), episodeBody("ตอนใหม่", number, price)))
+}
+
+func TestGenresAndPackagesAreAddedOnce(t *testing.T) {
+	entity.SetupDatabase()
+	var categories, packages int64
+	entity.DB().Model(&entity.Categories{}).Count(&categories)
+	entity.DB().Model(&entity.Package{}).Count(&packages)
+	if categories != 10 || packages != 6 {
+		t.Errorf("got %d genres and %d packages, want 10 and 6", categories, packages)
+	}
 }
 
 func TestBuyingPaysTheAuthorOnce(t *testing.T) {
