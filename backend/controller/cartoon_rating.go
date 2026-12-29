@@ -19,7 +19,8 @@ func CreateRating(c *gin.Context) {
 		MemberID:  &member.ID,
 		CartoonID: &cartoon.ID,
 	}
-	if err := entity.DB().Create(&f).Error; err != nil {
+	// Only one like per member counts for the top 3.
+	if err := entity.DB().Where(f).FirstOrCreate(&f).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
