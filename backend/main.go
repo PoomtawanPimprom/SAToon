@@ -35,6 +35,7 @@ func setupRouter() *gin.Engine {
 	public.GET("/home", controller.GetCartoonToDashboard)
 	public.GET("/categories", controller.GetCategories)
 	public.GET("/cartoon/:ID", controller.GetCartoonByID)
+	public.GET("/authors/:ID", controller.GetAuthor)
 	public.GET("/episodes/:ID", controller.GetEpisodeByID)
 	public.GET("/episode/:ID", controller.GetChapterByID)
 	public.GET("/comments/:ID", controller.GetComment)

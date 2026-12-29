@@ -1,4 +1,4 @@
-/** Addresses of the pages that belong to one cartoon or episode. */
+/** Addresses of the pages that belong to one cartoon, episode or author. */
 export const cartoonPath = (cartoonId: number) => `/cartoon/${cartoonId}`;
 
 export const episodePath = (cartoonId: number, episodeId: number) =>
@@ -6,6 +6,8 @@ export const episodePath = (cartoonId: number, episodeId: number) =>
 
 export const commentsPath = (cartoonId: number, episodeId: number) =>
   `${episodePath(cartoonId, episodeId)}/comments`;
+
+export const authorPath = (memberId: number) => `/author/${memberId}`;
 
 export const newEpisodePath = (cartoonId: number) =>
   `/Publish_Episodes?cartoon=${cartoonId}`;

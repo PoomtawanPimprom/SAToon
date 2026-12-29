@@ -1,3 +1,12 @@
+.publish-page {
+  margin-bottom: 24px;
+}
+
+.publish-page a {
+  color: var(--magenta-dark);
+  font-weight: 500;
+}
+
 .publish-list {
   display: grid;
   gap: 28px;

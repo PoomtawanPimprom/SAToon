@@ -23,6 +23,20 @@ export interface Cartoon {
   Horizontal_Thumbnail: string;
   Datetime: string;
   CategoriesID: number | null;
+  MemberID: number | null;
+}
+
+/** A cartoon with the name of its author. */
+export interface SignedCartoon extends Cartoon {
+  Author: string;
+}
+
+/** What everyone can see of a member who publishes. */
+export interface Author {
+  ID: number;
+  Username: string;
+  /** Newest first. */
+  Cartoons: Cartoon[];
 }
 
 export interface Episode {

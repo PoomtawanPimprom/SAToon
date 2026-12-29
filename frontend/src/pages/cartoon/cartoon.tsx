@@ -7,7 +7,7 @@ import EpisodeListItem from "./component/EpisodeListItem";
 import { useCurrentMember } from "../../hooks/useCurrentMember";
 import { useGenres } from "../../hooks/useGenres";
 import { useStatusMessage } from "../../hooks/useStatusMessage";
-import { Cartoon, ListedEpisode, ReadCartoon } from "../../interfaces/models";
+import { ListedEpisode, ReadCartoon, SignedCartoon } from "../../interfaces/models";
 import {
   checkFollow,
   createFollow,
@@ -23,7 +23,12 @@ import {
 } from "../../services/https/ratings";
 import { showPaymentError, showPaymentSuccess } from "../../utils/dialogs";
 import { errorText } from "../../utils/errorText";
-import { cartoonPath, episodePath, loginPath } from "../../utils/paths";
+import {
+  authorPath,
+  cartoonPath,
+  episodePath,
+  loginPath,
+} from "../../utils/paths";
 import { isLoggedIn } from "../../utils/session";
 
 function CartoonPage() {
@@ -35,7 +40,7 @@ function CartoonPage() {
   const member = useCurrentMember();
   const memberId = member?.ID;
   const genreOf = useGenres();
-  const [cartoon, setCartoon] = useState<Cartoon | null>();
+  const [cartoon, setCartoon] = useState<SignedCartoon | null>();
   const [episodes, setEpisodes] = useState<ListedEpisode[]>();
   const [lastRead, setLastRead] = useState<ReadCartoon>();
   const [isFollowed, setIsFollowed] = useState(false);
@@ -128,6 +133,11 @@ function CartoonPage() {
       />
       <div className="cartoon-info">
         <h1 className="cartoon-title">{cartoon.Title}</h1>
+        {cartoon.MemberID && cartoon.Author && (
+          <p className="cartoon-author">
+            โดย <Link to={authorPath(cartoon.MemberID)}>{cartoon.Author}</Link>
+          </p>
+        )}
         <p className="cartoon-genre">{genreOf(cartoon)}</p>
         <p className="cartoon-summary">{cartoon.Summary}</p>
         <div className="cartoon-actions">
