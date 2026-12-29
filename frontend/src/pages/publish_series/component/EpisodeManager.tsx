@@ -7,7 +7,7 @@ import {
 } from "../../../services/https/episodes";
 import { confirmDialog } from "../../../utils/dialogs";
 import { errorText } from "../../../utils/errorText";
-import { setSelectedCartoonId } from "../../../utils/session";
+import { newEpisodePath } from "../../../utils/paths";
 
 interface EpisodeManagerProps {
   cartoonId: number;
@@ -49,11 +49,7 @@ function EpisodeManager({
     <section className="panel publish-episodes">
       <div className="publish-episodes-head">
         <h2 className="section-title">ตอนทั้งหมด</h2>
-        <Link
-          to="/Publish_Episodes"
-          className="btn"
-          onClick={() => setSelectedCartoonId(cartoonId)}
-        >
+        <Link to={newEpisodePath(cartoonId)} className="btn">
           เพิ่มตอน
         </Link>
       </div>

@@ -9,7 +9,8 @@ interface EpisodeListItemProps {
   isBought: boolean;
   /** Balance of the member; undefined until it has been loaded. */
   coins: number | undefined;
-  onOpen: () => void;
+  /** Address of the page to read it on. */
+  readPath: string;
   onBuy: () => Promise<void>;
 }
 
@@ -17,7 +18,7 @@ function EpisodeListItem({
   episode,
   isBought,
   coins,
-  onOpen,
+  readPath,
   onBuy,
 }: EpisodeListItemProps) {
   const [isAsking, setIsAsking] = useState(false);
@@ -34,14 +35,13 @@ function EpisodeListItem({
   const renderAction = () => {
     if (isBought) {
       return (
-        <button
-          type="button"
+        <Link
+          to={readPath}
           className="btn btn--black"
           aria-label={`อ่านตอนที่ ${episode.Epnumber}`}
-          onClick={onOpen}
         >
           อ่าน
-        </button>
+        </Link>
       );
     }
     if (!isAsking) {

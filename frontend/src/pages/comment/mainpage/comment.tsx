@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Input, Form } from "antd";
 import dayjs from "dayjs";
-import { Link } from "react-router";
+import { Link, useParams } from "react-router";
 import "./comment.css";
 import PageShell from "../../component/PageShell";
 import { useCurrentMember } from "../../../hooks/useCurrentMember";
@@ -16,7 +16,7 @@ import {
 import { getMembers } from "../../../services/https/members";
 import { confirmDialog } from "../../../utils/dialogs";
 import { errorText } from "../../../utils/errorText";
-import { getSelectedEpisodeId } from "../../../utils/session";
+import { episodePath } from "../../../utils/paths";
 
 const { TextArea } = Input;
 
@@ -26,7 +26,7 @@ function CommentPage() {
   const member = useCurrentMember();
   const [comments, setComments] = useState<Comment[]>();
   const [members, setMembers] = useState<MemberSummary[]>([]);
-  const episodeId = getSelectedEpisodeId();
+  const { cartoonId, episodeId } = useParams();
 
   const loadComments = useCallback(async () => {
     const result = await getCommentsByEpisode(episodeId);
@@ -84,7 +84,10 @@ function CommentPage() {
     <PageShell
       hero={
         <>
-          <Link to="/Home/cartoon/episodes" className="comment-back">
+          <Link
+            to={episodePath(Number(cartoonId), Number(episodeId))}
+            className="comment-back"
+          >
             กลับไปอ่านตอนนี้
           </Link>
           <h1 className="page-title">คอมเมนต์</h1>

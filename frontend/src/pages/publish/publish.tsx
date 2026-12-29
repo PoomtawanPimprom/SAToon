@@ -1,19 +1,13 @@
 import dayjs from "dayjs";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import PageShell from "../component/PageShell";
 import "./styles/publish.css";
 import { useMemberItems } from "../../hooks/useMemberItems";
 import { getCartoonsByMember } from "../../services/https/cartoons";
-import { setSelectedCartoonId } from "../../utils/session";
+import { newEpisodePath } from "../../utils/paths";
 
 function Publish() {
-  const navigate = useNavigate();
   const cartoons = useMemberItems(getCartoonsByMember);
-
-  const openCreateEpisode = (cartoonId: number) => {
-    setSelectedCartoonId(cartoonId);
-    navigate("/Publish_Episodes");
-  };
 
   return (
     <PageShell
@@ -43,14 +37,13 @@ function Publish() {
                     : `ขายได้ ${cartoon.Sales} ครั้ง ได้ ${cartoon.Earned} เหรียญ`}
                 </p>
               </div>
-              <button
-                type="button"
+              <Link
+                to={newEpisodePath(cartoon.ID)}
                 className="btn"
                 aria-label={`เพิ่มตอนของ ${cartoon.Title}`}
-                onClick={() => openCreateEpisode(cartoon.ID)}
               >
                 เพิ่มตอน
-              </button>
+              </Link>
               <Link
                 to={`/Publish_Series?edit=${cartoon.ID}`}
                 className="btn btn--black"

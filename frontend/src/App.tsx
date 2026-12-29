@@ -1,5 +1,5 @@
 import { ConfigProvider } from "antd";
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { siteTheme } from "./constants/theme";
 import Login from "./pages/login/login";
 import Register from "./pages/register/register";
@@ -24,10 +24,13 @@ function App() {
           <Route path="/" element={<Login />} />
           <Route path="/Register" element={<Register />} />
           <Route path="/Home" element={<Dashboard />} />
-          <Route path="/Home/cartoon" element={<CartoonPage />} />
-          <Route path="/Home/cartoon/episodes" element={<EpisodePage />} />
+          <Route path="/cartoon/:cartoonId" element={<CartoonPage />} />
           <Route
-            path="/Home/cartoon/episodes/comment"
+            path="/cartoon/:cartoonId/episode/:episodeId"
+            element={<EpisodePage />}
+          />
+          <Route
+            path="/cartoon/:cartoonId/episode/:episodeId/comments"
             element={<CommentPage />}
           />
           <Route path="/Buycoin" element={<BuyCoin />} />
@@ -39,6 +42,8 @@ function App() {
           <Route path="/Publish" element={<Publish />} />
           <Route path="/Publish_Series" element={<PublishSeries />} />
           <Route path="/Publish_Episodes" element={<PublishEpisodes />} />
+          {/* Also the addresses from before cartoons had their own. */}
+          <Route path="*" element={<Navigate to="/Home" replace />} />
         </Routes>
       </BrowserRouter>
     </ConfigProvider>
