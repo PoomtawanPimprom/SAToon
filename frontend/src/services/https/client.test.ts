@@ -105,7 +105,7 @@ test("401 ends the session and asks for a login, 403 does not", async () => {
   expect(await getData("/x")).toBe(false);
   expect(getToken()).toBeNull();
   expect(getUsername()).toBeUndefined();
-  expect(assign).toHaveBeenCalledWith("/?next=%2Fcartoon%2F3");
+  expect(assign).toHaveBeenCalledWith("/Login?next=%2Fcartoon%2F3");
 
   Object.defineProperty(window, "location", {
     configurable: true,

@@ -14,9 +14,6 @@ export interface LoggedInMember extends Member {
   Token: string;
 }
 
-/** What members can see of each other. */
-export type MemberSummary = Pick<Member, "ID" | "Username">;
-
 export interface Cartoon {
   ID: number;
   CreatedAt: string;
@@ -79,6 +76,8 @@ export interface Comment {
   Message: string;
   Datetime: string;
   MemberID: number | null;
+  /** The writer. */
+  Username: string;
 }
 
 export interface CoinPackage {

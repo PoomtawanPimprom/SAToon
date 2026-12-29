@@ -39,11 +39,22 @@ func CreateComment(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": comment})
 }
 
+// listedComment is a comment with the name of its writer.
+type listedComment struct {
+	entity.Comment
+	Username string
+}
+
 // GetComment lists the comments on an episode.
 // GET /comments/:ID
 func GetComment(c *gin.Context) {
-	comments := []entity.Comment{}
-	if err := entity.DB().Where("episodes_id = ?", c.Param("ID")).Order("id").Find(&comments).Error; err != nil {
+	comments := []listedComment{}
+	if err := entity.DB().Model(&entity.Comment{}).
+		Select("comments.*, members.username").
+		Joins("LEFT JOIN members ON members.id = comments.member_id").
+		Where("comments.episodes_id = ?", c.Param("ID")).
+		Order("comments.id").
+		Scan(&comments).Error; err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

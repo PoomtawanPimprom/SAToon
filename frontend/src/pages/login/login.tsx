@@ -62,6 +62,9 @@ function Login() {
       <p className="auth-switch">
         ยังไม่มีบัญชี <Link to={`/Register${search}`}>สมัครสมาชิก</Link>
       </p>
+      <p className="auth-switch">
+        <Link to="/Home">ดูการ์ตูนก่อน</Link>
+      </p>
     </AuthLayout>
   );
 }

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import "./style/style.css";
 
 import PageShell from "../component/PageShell";
@@ -23,10 +23,14 @@ import {
 } from "../../services/https/ratings";
 import { showPaymentError, showPaymentSuccess } from "../../utils/dialogs";
 import { errorText } from "../../utils/errorText";
-import { episodePath } from "../../utils/paths";
+import { cartoonPath, episodePath, loginPath } from "../../utils/paths";
+import { isLoggedIn } from "../../utils/session";
 
 function CartoonPage() {
+  const navigate = useNavigate();
   const cartoonId = Number(useParams().cartoonId);
+  // Visitors come back here after the login.
+  const pathToLogin = loginPath(cartoonPath(cartoonId));
   const { contextHolder, showSuccess, showError } = useStatusMessage();
   const member = useCurrentMember();
   const memberId = member?.ID;
@@ -90,6 +94,10 @@ function CartoonPage() {
   };
 
   const toggleFollow = () => {
+    if (!isLoggedIn()) {
+      navigate(pathToLogin);
+      return;
+    }
     setIsFollowed(!isFollowed);
     if (isFollowed) {
       deleteFollow(memberId, cartoonId);
@@ -99,6 +107,10 @@ function CartoonPage() {
   };
 
   const toggleLike = () => {
+    if (!isLoggedIn()) {
+      navigate(pathToLogin);
+      return;
+    }
     setIsLiked(!isLiked);
     if (isLiked) {
       deleteRating(memberId, cartoonId);
@@ -195,6 +207,7 @@ function CartoonPage() {
               coins={member?.Coins}
               readPath={episodePath(cartoonId, episode.ID)}
               onBuy={() => handleBuy(episode)}
+              loginPath={isLoggedIn() ? undefined : pathToLogin}
             />
           ))}
         </ul>

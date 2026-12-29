@@ -8,7 +8,7 @@ interface PageShellProps {
   children?: ReactNode;
 }
 
-/** Frame of every page behind the login. */
+/** Frame of every page but the login and registration. */
 function PageShell({ hero, className = "", children }: PageShellProps) {
   return (
     <div className={`page ${className}`}>

@@ -13,6 +13,7 @@ import (
 	"github.com/Chinnapatz/ProjectSA/auth"
 	"github.com/Chinnapatz/ProjectSA/entity"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 const picture = "data:image/png;base64,AAAA"
@@ -37,7 +38,7 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-// call sends a request as the member and returns the status and the data.
+// call sends a request as the member, or as a visitor when its ID is 0, and returns the status and the data.
 func call(t *testing.T, member entity.Member, method, path string, body any) (int, any) {
 	t.Helper()
 	payload, err := json.Marshal(body)
@@ -45,7 +46,9 @@ func call(t *testing.T, member entity.Member, method, path string, body any) (in
 		t.Fatal(err)
 	}
 	request := httptest.NewRequest(method, path, bytes.NewReader(payload))
-	request.Header.Set("Authorization", "Bearer "+auth.IssueToken(member.ID))
+	if member.ID != 0 {
+		request.Header.Set("Authorization", "Bearer "+auth.IssueToken(member.ID))
+	}
 	response := httptest.NewRecorder()
 	router.ServeHTTP(response, request)
 	var answer struct{ Data any }
@@ -295,6 +298,40 @@ func TestCommentsAreDeletedByTheirWriterOrAnAdmin(t *testing.T) {
 	if list := ok(t, reader, "GET", fmt.Sprintf("/comments/%d", episode), nil).([]any); len(list) != 0 {
 		t.Errorf("got %v", list)
 	}
+}
+
+func TestVisitorsReadWhatIsFree(t *testing.T) {
+	author, visitor := newMember(t, "author", 0), entity.Member{}
+	cartoon := newCartoon(t, author, "")
+	free, paid := newEpisode(t, author, cartoon, 1, 0), newEpisode(t, author, cartoon, 2, 10)
+	comments := fmt.Sprintf("/comments/%d", free)
+	ok(t, author, "POST", fmt.Sprintf("/comments/%d/%d", author.ID, free), map[string]any{"Message": "hi"})
+
+	for _, path := range []string{"/home", "/categories", "/cartoon/rating", fmt.Sprintf("/cartoon/%d", cartoon), fmt.Sprintf("/episode/%d", free)} {
+		ok(t, visitor, "GET", path, nil)
+	}
+	list := ok(t, visitor, "GET", fmt.Sprintf("/episodes/%d", cartoon), nil).([]any)
+	if field(list[0], "CanRead") != true || field(list[1], "CanRead") != false {
+		t.Errorf("got %v", list)
+	}
+	list = ok(t, visitor, "GET", comments, nil).([]any)
+	if len(list) != 1 || field(list[0], "Username") != author.Username || field(list[0], "Message") != "hi" {
+		t.Errorf("got %v", list)
+	}
+
+	refuse(t, 403, visitor, "GET", fmt.Sprintf("/episode/%d", paid), nil)
+	for _, request := range [][2]string{
+		{"POST", "/comments/0/" + fmt.Sprint(free)},
+		{"DELETE", fmt.Sprintf("/comments/%d", idOf(list[0]))},
+		{"POST", "/PaymentEP/0/" + fmt.Sprint(paid)},
+		{"POST", "/cartoons/0"},
+		{"GET", "/coins/0"},
+		{"GET", "/topups"},
+	} {
+		refuse(t, 401, visitor, request[0], request[1], nil)
+	}
+	// A token that does not count is not the same as none.
+	refuse(t, 401, entity.Member{Model: gorm.Model{ID: 999999}}, "GET", "/home", nil)
 }
 
 func TestCoinHistoryExplainsTheBalance(t *testing.T) {

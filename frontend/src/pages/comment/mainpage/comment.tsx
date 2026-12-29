@@ -6,17 +6,17 @@ import "./comment.css";
 import PageShell from "../../component/PageShell";
 import { useCurrentMember } from "../../../hooks/useCurrentMember";
 import { useStatusMessage } from "../../../hooks/useStatusMessage";
-import { Comment, MemberSummary } from "../../../interfaces/models";
+import { Comment } from "../../../interfaces/models";
 import { CommentPayload } from "../../../interfaces/payloads";
 import {
   createComment,
   deleteComment,
   getCommentsByEpisode,
 } from "../../../services/https/comments";
-import { getMembers } from "../../../services/https/members";
 import { confirmDialog } from "../../../utils/dialogs";
 import { errorText } from "../../../utils/errorText";
-import { episodePath } from "../../../utils/paths";
+import { commentsPath, episodePath, loginPath } from "../../../utils/paths";
+import { isLoggedIn } from "../../../utils/session";
 
 const { TextArea } = Input;
 
@@ -25,7 +25,6 @@ function CommentPage() {
   const { contextHolder, showSuccess, showError } = useStatusMessage();
   const member = useCurrentMember();
   const [comments, setComments] = useState<Comment[]>();
-  const [members, setMembers] = useState<MemberSummary[]>([]);
   const { cartoonId, episodeId } = useParams();
 
   const loadComments = useCallback(async () => {
@@ -36,21 +35,8 @@ function CommentPage() {
   }, [episodeId]);
 
   useEffect(() => {
-    if (!member?.ID) {
-      return;
-    }
-    const loadMembers = async () => {
-      const result = await getMembers();
-      if (result) {
-        setMembers(result);
-      }
-    };
     loadComments();
-    loadMembers();
-  }, [member?.ID, loadComments]);
-
-  const getUsernameOf = (memberId: number | null) =>
-    members.find((user) => user.ID === memberId)?.Username;
+  }, [loadComments]);
 
   const onFinish = async (values: CommentPayload) => {
     const result = await createComment(member?.ID, episodeId, values);
@@ -96,29 +82,41 @@ function CommentPage() {
     >
       {contextHolder}
       <section className="panel">
-        <Form
-          form={form}
-          layout="vertical"
-          requiredMark={false}
-          onFinish={onFinish}
-        >
-          <Form.Item
-            name="Message"
-            label="คิดยังไงกับตอนนี้"
-            rules={[
-              {
-                required: true,
-                whitespace: true,
-                message: "พิมพ์ข้อความก่อนโพสต์",
-              },
-            ]}
+        {isLoggedIn() ? (
+          <Form
+            form={form}
+            layout="vertical"
+            requiredMark={false}
+            onFinish={onFinish}
           >
-            <TextArea rows={4} showCount maxLength={500} />
-          </Form.Item>
-          <button type="submit" className="btn">
-            โพสต์คอมเมนต์
-          </button>
-        </Form>
+            <Form.Item
+              name="Message"
+              label="คิดยังไงกับตอนนี้"
+              rules={[
+                {
+                  required: true,
+                  whitespace: true,
+                  message: "พิมพ์ข้อความก่อนโพสต์",
+                },
+              ]}
+            >
+              <TextArea rows={4} showCount maxLength={500} />
+            </Form.Item>
+            <button type="submit" className="btn">
+              โพสต์คอมเมนต์
+            </button>
+          </Form>
+        ) : (
+          <div className="empty">
+            <p>เข้าสู่ระบบก่อน แล้วมาคุยกันเรื่องตอนนี้</p>
+            <Link
+              to={loginPath(commentsPath(Number(cartoonId), Number(episodeId)))}
+              className="btn"
+            >
+              เข้าสู่ระบบ
+            </Link>
+          </div>
+        )}
       </section>
       {comments?.length === 0 && (
         <p className="comment-empty">
@@ -129,7 +127,7 @@ function CommentPage() {
         {comments?.map((comment) => (
           <li key={comment.ID}>
             <div className="comment-head">
-              <h2>{getUsernameOf(comment.MemberID)}</h2>
+              <h2>{comment.Username}</h2>
               <time dateTime={comment.Datetime}>
                 {dayjs(comment.Datetime).format("DD/MM/YYYY HH:mm")}
               </time>

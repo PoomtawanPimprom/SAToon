@@ -1,4 +1,4 @@
-import { LoggedInMember, Member, MemberSummary } from "../../interfaces/models";
+import { LoggedInMember, Member } from "../../interfaces/models";
 import {
   EmailPayload,
   LoginPayload,
@@ -22,12 +22,3 @@ export const updatePassword = (memberId: Id, password: PasswordPayload) =>
 
 export const getMemberByUsername = (username: string | undefined) =>
   getData<Member>(`/login/${username}`);
-
-export async function getMembers(): Promise<MemberSummary[] | false> {
-  try {
-    return await getData<MemberSummary[]>("/members");
-  } catch (error) {
-    console.error("Error getting members: " + error);
-    return false;
-  }
-}
