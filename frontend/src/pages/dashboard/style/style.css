@@ -180,3 +180,30 @@
 .cartoon-card--large .cartoon-card-title {
   font-size: 24px;
 }
+
+.home-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 26px;
+}
+
+.home-genres button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  cursor: pointer;
+}
+
+.home-genres button:hover {
+  background: #fbe3f1;
+}
+
+.home-genres button[aria-pressed="true"] {
+  background: var(--magenta);
+  color: #fff;
+}

@@ -13,13 +13,17 @@ const loadImage = (source: string): Promise<HTMLImageElement> =>
 
 /**
  * Turns a chosen file into the data URL that the API stores: a JPEG of at most
- * `maxWidth` pixels wide. The thumbnails of antd are too small to read.
+ * `maxWidth` pixels wide. The thumbnails of antd are too small to read. A
+ * picture that was stored before stays as it is.
  */
 export async function toStoredImage(
   file: UploadFile,
   maxWidth: number,
 ): Promise<string> {
-  const original = await readFileAsDataUrl(file.originFileObj as Blob);
+  if (!file.originFileObj) {
+    return file.url ?? "";
+  }
+  const original = await readFileAsDataUrl(file.originFileObj);
   const image = await loadImage(original);
   const scale = Math.min(1, maxWidth / image.naturalWidth);
 

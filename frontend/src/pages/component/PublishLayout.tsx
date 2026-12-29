@@ -6,10 +6,12 @@ import PageShell from "./PageShell";
 interface PublishLayoutProps {
   title: string;
   children: ReactNode;
+  /** Shown below the panel. */
+  after?: ReactNode;
 }
 
-/** Frame shared by the "create series" and "create episode" pages. */
-function PublishLayout({ title, children }: PublishLayoutProps) {
+/** Frame shared by the pages that create and edit series and episodes. */
+function PublishLayout({ title, children, after }: PublishLayoutProps) {
   return (
     <PageShell
       hero={
@@ -22,6 +24,7 @@ function PublishLayout({ title, children }: PublishLayoutProps) {
       }
     >
       <section className="panel">{children}</section>
+      {after}
     </PageShell>
   );
 }

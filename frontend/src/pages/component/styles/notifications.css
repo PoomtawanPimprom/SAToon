@@ -1,0 +1,86 @@
+.notification-count {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--mint);
+  color: #000;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.notifications,
+.notifications-empty {
+  width: min(360px, calc(100vw - 72px));
+  font-size: 16px;
+}
+
+.notifications {
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.notifications button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: #000;
+  font: inherit;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notifications button:hover {
+  background: var(--mint-pale);
+}
+
+.notifications button:focus-visible {
+  outline-offset: -4px;
+}
+
+.notifications .cover {
+  width: 52px;
+  height: 73px;
+  border-radius: 10px;
+}
+
+.notification-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-text span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.notification-title {
+  font-weight: 500;
+}
+
+.notification-date {
+  color: var(--grey);
+  font-size: 14px;
+}
+
+.notification-new {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 14px;
+  background: var(--mint);
+  font-size: 14px;
+  font-weight: 500;
+}

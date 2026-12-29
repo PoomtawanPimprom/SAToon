@@ -6,10 +6,10 @@ import { useCurrentMember } from "../../hooks/useCurrentMember";
 import { CoinPackage } from "../../interfaces/models";
 import { getCoinPackages, requestTopUp } from "../../services/https/coins";
 import {
-  confirmPayment,
+  confirmDialog,
   showPaymentError,
   showTopUpRequested,
-} from "../../utils/confirmPayment";
+} from "../../utils/dialogs";
 
 function BuyCoin() {
   const member = useCurrentMember();
@@ -26,9 +26,10 @@ function BuyCoin() {
   }, []);
 
   const handleBuy = async (coinPackage: CoinPackage) => {
-    const confirmed = await confirmPayment(
+    const confirmed = await confirmDialog(
       `เติม ${coinPackage.Coin.toLocaleString()} เหรียญ?`,
       `ราคา ${coinPackage.Price.toLocaleString()} บาท เหรียญจะเข้าเมื่อผู้ดูแลยืนยันการชำระเงิน`,
+      "ส่งคำขอ",
     );
     if (!confirmed) {
       return;

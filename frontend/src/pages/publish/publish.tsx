@@ -36,8 +36,11 @@ function Publish() {
               <img className="cover" src={cartoon.Square_Thumbnail} alt="" />
               <div className="publish-text">
                 <h2>{cartoon.Title}</h2>
+                <p>สร้างเมื่อ {dayjs(cartoon.CreatedAt).format("DD/MM/YYYY")}</p>
                 <p>
-                  สร้างเมื่อ {dayjs(cartoon.CreatedAt).format("DD/MM/YYYY HH:mm")}
+                  {cartoon.Sales === 0
+                    ? "ยังไม่มีคนซื้อ"
+                    : `ขายได้ ${cartoon.Sales} ครั้ง ได้ ${cartoon.Earned} เหรียญ`}
                 </p>
               </div>
               <button
@@ -48,6 +51,13 @@ function Publish() {
               >
                 เพิ่มตอน
               </button>
+              <Link
+                to={`/Publish_Series?edit=${cartoon.ID}`}
+                className="btn btn--black"
+                aria-label={`แก้ไข ${cartoon.Title}`}
+              >
+                แก้ไข
+              </Link>
             </li>
           ))}
         </ul>

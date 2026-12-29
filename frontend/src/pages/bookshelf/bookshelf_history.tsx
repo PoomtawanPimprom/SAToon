@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router";
 import { useMemberItems } from "../../hooks/useMemberItems";
+import { ReadCartoon } from "../../interfaces/models";
 import { getReadingHistory } from "../../services/https/bookshelf";
-import { setSelectedCartoonId } from "../../utils/session";
+import { setSelectedCartoonId, setSelectedEpisodeId } from "../../utils/session";
 import BookshelfItem from "./component/BookshelfItem";
 import BookshelfLayout from "./component/BookshelfLayout";
 
@@ -9,9 +10,14 @@ function BookshelfHistory() {
   const navigate = useNavigate();
   const cartoons = useMemberItems(getReadingHistory);
 
-  const openCartoon = (cartoonId: number) => {
-    setSelectedCartoonId(cartoonId);
-    navigate("/Home/cartoon");
+  const continueReading = (cartoon: ReadCartoon) => {
+    setSelectedCartoonId(cartoon.ID);
+    if (cartoon.EpisodeID) {
+      setSelectedEpisodeId(cartoon.EpisodeID);
+      navigate("/Home/cartoon/episodes");
+    } else {
+      navigate("/Home/cartoon");
+    }
   };
 
   return (
@@ -24,8 +30,12 @@ function BookshelfHistory() {
           key={cartoon.ID}
           title={cartoon.Title}
           thumbnail={cartoon.Square_Thumbnail}
-          createdAt={cartoon.Datetime}
-          onClick={() => openCartoon(cartoon.ID)}
+          note={
+            cartoon.EpisodeID
+              ? `อ่านต่อ ตอนที่ ${cartoon.Epnumber}`
+              : "เปิดหน้าเรื่อง"
+          }
+          onClick={() => continueReading(cartoon)}
         />
       ))}
     </BookshelfLayout>

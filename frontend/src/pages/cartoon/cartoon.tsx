@@ -1,30 +1,27 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import "./style/style.css";
 
 import PageShell from "../component/PageShell";
 import EpisodeListItem from "./component/EpisodeListItem";
 import { useCurrentMember } from "../../hooks/useCurrentMember";
 import { useGenres } from "../../hooks/useGenres";
-import { Cartoon, Episode } from "../../interfaces/models";
+import { Cartoon, ListedEpisode, ReadCartoon } from "../../interfaces/models";
 import {
   checkFollow,
   createFollow,
-  createHistory,
   deleteFollow,
+  getReadingHistory,
 } from "../../services/https/bookshelf";
 import { getCartoonById } from "../../services/https/cartoons";
-import {
-  buyEpisode,
-  getEpisodePayment,
-  getEpisodesByCartoon,
-} from "../../services/https/episodes";
+import { buyEpisode, getEpisodesByCartoon } from "../../services/https/episodes";
 import {
   checkRating,
   createRating,
   deleteRating,
 } from "../../services/https/ratings";
-import { showPaymentError, showPaymentSuccess } from "../../utils/confirmPayment";
+import { showPaymentError, showPaymentSuccess } from "../../utils/dialogs";
+import { errorText } from "../../utils/errorText";
 import {
   getSelectedCartoonId,
   setSelectedEpisodeId,
@@ -32,70 +29,63 @@ import {
 
 function CartoonPage() {
   const navigate = useNavigate();
+  // Changes with every navigation, also from a notification on this page.
+  const { key } = useLocation();
   const member = useCurrentMember();
+  const memberId = member?.ID;
   const genreOf = useGenres();
   const [cartoon, setCartoon] = useState<Cartoon>();
-  const [episodes, setEpisodes] = useState<Episode[]>([]);
-  const [isBoughtById, setIsBoughtById] = useState<Record<number, boolean>>({});
+  const [episodes, setEpisodes] = useState<ListedEpisode[]>();
+  const [lastRead, setLastRead] = useState<ReadCartoon>();
   const [isFollowed, setIsFollowed] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
 
   useEffect(() => {
+    let isCurrent = true;
     const cartoonId = getSelectedCartoonId();
-
-    const loadCartoon = async () => {
-      const result = await getCartoonById(cartoonId);
-      if (result) {
-        setCartoon(result);
-      }
+    getCartoonById(cartoonId).then(
+      (result) => isCurrent && setCartoon(result || undefined),
+    );
+    getEpisodesByCartoon(cartoonId).then(
+      (result) => isCurrent && setEpisodes(result || []),
+    );
+    return () => {
+      isCurrent = false;
     };
-    const loadEpisodes = async () => {
-      const result = await getEpisodesByCartoon(cartoonId);
-      if (result) {
-        setEpisodes(result);
-      }
-    };
-    loadCartoon();
-    loadEpisodes();
-  }, []);
+  }, [key]);
 
+  const cartoonId = cartoon?.ID;
   useEffect(() => {
-    const setIsBought = (episodeId: number, isBought: boolean) =>
-      setIsBoughtById((previous) => ({ ...previous, [episodeId]: isBought }));
-
-    const checkBought = async (episodeId: number) => {
-      const payment = await getEpisodePayment(episodeId, member?.ID);
-      setIsBought(episodeId, payment.status);
+    if (!memberId || !cartoonId) {
+      return;
+    }
+    let isCurrent = true;
+    checkFollow(memberId, cartoonId).then(
+      (follow) => isCurrent && setIsFollowed(Boolean(follow)),
+    );
+    checkRating(memberId, cartoonId).then(
+      (rating) => isCurrent && setIsLiked(Boolean(rating)),
+    );
+    getReadingHistory(memberId).then(
+      (history) =>
+        isCurrent &&
+        setLastRead((history || []).find(({ ID }) => ID === cartoonId)),
+    );
+    return () => {
+      isCurrent = false;
     };
+  }, [memberId, cartoonId]);
 
-    episodes
-      .filter((episode) => !(episode.ID in isBoughtById))
-      .forEach((episode) => {
-        setIsBought(episode.ID, false);
-        checkBought(episode.ID);
-      });
-
-    checkFollow(member?.ID, cartoon?.ID).then((follow) =>
-      setIsFollowed(Boolean(follow)),
-    );
-    checkRating(member?.ID, cartoon?.ID).then((rating) =>
-      setIsLiked(Boolean(rating)),
-    );
-    // cartoon?.ID is left out to keep the original request pattern.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [episodes, isBoughtById, member?.ID]);
-
-  const handleBuy = async (episode: Episode) => {
-    const result = await buyEpisode(episode.ID, member?.ID);
+  const handleBuy = async (episode: ListedEpisode) => {
+    const result = await buyEpisode(episode.ID, memberId);
     if (result.status) {
       showPaymentSuccess(`คุณใช้ ${episode.Price} เหรียญ`);
     } else {
-      showPaymentError(result.message);
+      showPaymentError(errorText(result.message, "ลองใหม่อีกครั้ง"));
     }
   };
 
   const openEpisode = (episodeId: number) => {
-    createHistory(member?.ID, cartoon?.ID);
     setSelectedEpisodeId(episodeId);
     navigate("/Home/cartoon/episodes");
   };
@@ -103,18 +93,18 @@ function CartoonPage() {
   const toggleFollow = () => {
     setIsFollowed(!isFollowed);
     if (isFollowed) {
-      deleteFollow(member?.ID, cartoon?.ID);
+      deleteFollow(memberId, cartoonId);
     } else {
-      createFollow(member?.ID, cartoon?.ID);
+      createFollow(memberId, cartoonId);
     }
   };
 
   const toggleLike = () => {
     setIsLiked(!isLiked);
     if (isLiked) {
-      deleteRating(member?.ID, cartoon?.ID);
+      deleteRating(memberId, cartoonId);
     } else {
-      createRating(member?.ID, cartoon?.ID);
+      createRating(memberId, cartoonId);
     }
   };
 
@@ -130,6 +120,15 @@ function CartoonPage() {
         <p className="cartoon-genre">{genreOf(cartoon)}</p>
         <p className="cartoon-summary">{cartoon.Summary}</p>
         <div className="cartoon-actions">
+          {lastRead?.EpisodeID && (
+            <button
+              type="button"
+              className="btn btn--black"
+              onClick={() => openEpisode(lastRead.EpisodeID as number)}
+            >
+              อ่านต่อ ตอนที่ {lastRead.Epnumber}
+            </button>
+          )}
           <button
             type="button"
             className="btn"
@@ -168,11 +167,12 @@ function CartoonPage() {
           ตาเปิดคือตอนที่อ่านได้แล้ว ตาปิดคือตอนที่ต้องใช้เหรียญซื้อก่อน
         </p>
         <ul className="episodes">
-          {episodes.map((episode) => (
+          {episodes?.length === 0 && <li>เรื่องนี้ยังไม่มีตอน</li>}
+          {episodes?.map((episode) => (
             <EpisodeListItem
               key={episode.ID}
               episode={episode}
-              isBought={isBoughtById[episode.ID]}
+              isBought={episode.CanRead}
               coins={member?.Coins}
               onOpen={() => openEpisode(episode.ID)}
               onBuy={() => handleBuy(episode)}

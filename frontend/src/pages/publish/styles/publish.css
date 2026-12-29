@@ -32,7 +32,8 @@
   min-width: 0;
 }
 
-.publish-text h2 {
+.publish-text h2,
+.publish-text h3 {
   font-size: 23px;
   font-weight: 500;
   line-height: 1.4;
@@ -41,4 +42,30 @@
 
 .publish-text p {
   color: var(--grey);
+}
+
+.publish-text h3 {
+  font-size: 20px;
+}
+
+.publish-episodes {
+  margin-top: 28px;
+}
+
+.publish-episodes .cover {
+  width: 78px;
+  height: 110px;
+}
+
+.publish-episodes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 20px;
+  margin-bottom: 20px;
+}
+
+.publish-episodes-head .section-title {
+  margin: 0;
 }

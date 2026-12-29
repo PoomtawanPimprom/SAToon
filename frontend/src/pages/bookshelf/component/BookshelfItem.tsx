@@ -1,17 +1,15 @@
-import dayjs from "dayjs";
-
 interface BookshelfItemProps {
   title: string;
   thumbnail: string;
-  /** Leave out to hide the "created on" line. */
-  createdAt?: string;
+  /** A line below the title. */
+  note?: string;
   onClick: () => void;
 }
 
 function BookshelfItem({
   title,
   thumbnail,
-  createdAt,
+  note,
   onClick,
 }: BookshelfItemProps) {
   return (
@@ -19,11 +17,7 @@ function BookshelfItem({
       <img className="cover" src={thumbnail} alt="" />
       <span className="shelf-item-text">
         <span className="shelf-item-title">{title}</span>
-        {createdAt !== undefined && (
-          <span className="shelf-item-date">
-            สร้างเมื่อ {dayjs(createdAt).format("DD/MM/YYYY")}
-          </span>
-        )}
+        {note && <span className="shelf-item-note">{note}</span>}
       </span>
     </button>
   );

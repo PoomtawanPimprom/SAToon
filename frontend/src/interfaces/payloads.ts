@@ -14,16 +14,17 @@ export interface CommentPayload {
 }
 
 export interface SeriesPayload {
-  title?: string;
+  title: string;
   summary?: string;
-  square_thumbnail?: string;
-  horizontal_Thumbnail?: string;
+  categoriesID: number;
+  square_thumbnail: string;
+  horizontal_Thumbnail: string;
 }
 
 export interface EpisodePayload {
-  title?: string;
-  epnumber?: number;
-  price?: number;
-  thumbnail?: string;
-  pictures?: string;
+  title: string;
+  epnumber: number;
+  price: number;
+  thumbnail: string;
+  pictures: string;
 }

@@ -1,4 +1,10 @@
-import { deleteData, getData, getResult, postResult } from "./client";
+import {
+  deleteData,
+  deleteResult,
+  getData,
+  postResult,
+  putResult,
+} from "./client";
 import { getToken, getUsername, startSession } from "../../utils/session";
 
 const respondWith = (body: unknown, status = 200) => {
@@ -21,9 +27,28 @@ test("getData returns the data, or false when there is none", async () => {
   expect(await getData("/home")).toBe(false);
 });
 
-test("getResult keeps the error message", async () => {
-  respondWith({ error: "not found" });
-  expect(await getResult("/x")).toEqual({ status: false, message: "not found" });
+test("deleteResult keeps the error message", async () => {
+  respondWith({ error: "sold" }, 409);
+  expect(await deleteResult("/x")).toEqual({ status: false, message: "sold" });
+});
+
+test("putResult uses the PUT method", async () => {
+  respondWith({ data: { ID: 1 } });
+  expect((await putResult("/x", { title: "a" })).status).toBe(true);
+  expect(global.fetch).toHaveBeenCalledWith("http://localhost:8080/x", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: '{"title":"a"}',
+  });
+});
+
+test("an unreachable server is an error, not an exception", async () => {
+  global.fetch = jest.fn().mockRejectedValue(new TypeError("Failed to fetch"));
+  expect(await getData("/x")).toBe(false);
+  expect(await postResult("/x")).toEqual({
+    status: false,
+    message: "ติดต่อเซิร์ฟเวอร์ไม่ได้ ลองใหม่อีกครั้ง",
+  });
 });
 
 test("postResult sends a JSON body", async () => {

@@ -36,3 +36,20 @@
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
+
+.comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+
+.comment-head time {
+  color: var(--grey);
+  font-size: 15px;
+}
+
+.comment-head .btn {
+  min-height: 44px;
+  margin-left: auto;
+}
