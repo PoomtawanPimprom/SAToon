@@ -18,7 +18,7 @@ function Register() {
     const result = await createMember(values);
     if (result.status) {
       showSuccess("บันทึกข้อมูลสำเร็จ");
-      setTimeout(() => navigate(`/${search}`), 2000);
+      setTimeout(() => navigate(`/Login${search}`), 2000);
     } else {
       showError("บันทึกข้อมูลไม่สำเร็จ");
     }
@@ -76,7 +76,7 @@ function Register() {
         </button>
       </Form>
       <p className="auth-switch">
-        มีบัญชีแล้ว <Link to={`/${search}`}>เข้าสู่ระบบ</Link>
+        มีบัญชีแล้ว <Link to={`/Login${search}`}>เข้าสู่ระบบ</Link>
       </p>
     </AuthLayout>
   );

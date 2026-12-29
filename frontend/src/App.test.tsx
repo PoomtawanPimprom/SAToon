@@ -10,18 +10,39 @@ beforeEach(() => {
     .mockReturnValue(document.createElement("div").style);
 });
 
-test("shows the login page on the root path", () => {
+const open = (path: string) => {
+  window.history.pushState({}, "", path);
   render(<App />);
+};
+
+const respondWith = (data: unknown) => {
+  global.fetch = jest
+    .fn()
+    .mockResolvedValue({ status: 200, json: async () => ({ data }) });
+};
+
+test("visitors can look around without a login", async () => {
+  respondWith([]);
+  open("/");
+  expect(screen.getByLabelText("พิมพ์ชื่อเรื่องที่อยากอ่าน")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "เข้าสู่ระบบ" })).toBeInTheDocument();
+  await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+  // Nothing is asked about a member.
+  for (const [url] of (global.fetch as jest.Mock).mock.calls) {
+    expect(url).not.toContain("/login");
+  }
+});
+
+test("asks visitors to log in before pages of members", () => {
+  open("/Bookshelf/History");
+  expect(window.location.search).toBe("?next=%2FBookshelf%2FHistory");
   expect(screen.getByLabelText("ชื่อผู้ใช้")).toBeInTheDocument();
   expect(screen.getByLabelText("รหัสผ่าน")).toBeInTheDocument();
 });
 
 test("remembers the token after a login", async () => {
-  global.fetch = jest.fn().mockResolvedValue({
-    status: 200,
-    json: async () => ({ data: { ID: 1, Username: "a", Token: "t" } }),
-  });
-  render(<App />);
+  respondWith({ ID: 1, Username: "a", Token: "t" });
+  open("/Login");
   userEvent.type(screen.getByLabelText("ชื่อผู้ใช้"), "a");
   userEvent.type(screen.getByLabelText("รหัสผ่าน"), "b");
   userEvent.click(screen.getByRole("button", { name: "เข้าสู่ระบบ" }));
@@ -31,17 +52,15 @@ test("remembers the token after a login", async () => {
 });
 
 test("logs out from the menu", async () => {
-  global.fetch = jest.fn().mockResolvedValue({
-    status: 200,
-    json: async () => ({ data: [] }),
-  });
+  respondWith([]);
   startSession("a", "t");
-  window.history.pushState({}, "", "/Topups");
-  render(<App />);
+  open("/Topups");
   userEvent.click(screen.getByRole("button", { name: "เมนู" }));
   userEvent.click(await screen.findByText("ออกจากระบบ"));
 
-  expect(await screen.findByLabelText("ชื่อผู้ใช้")).toBeInTheDocument();
+  expect(
+    await screen.findByRole("link", { name: "เข้าสู่ระบบ" }),
+  ).toBeInTheDocument();
   expect(getToken()).toBeNull();
   expect(getUsername()).toBeUndefined();
 });

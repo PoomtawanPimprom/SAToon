@@ -12,7 +12,7 @@ export const newEpisodePath = (cartoonId: number) =>
 
 /** The login page, which leads back to the page that asked for the login. */
 export const loginPath = (page: string) =>
-  page === "/" ? "/" : `/?next=${encodeURIComponent(page)}`;
+  `/Login?next=${encodeURIComponent(page)}`;
 
 /**
  * The page to open after a login. Only pages of this site count: a link could

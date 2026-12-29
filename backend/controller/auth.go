@@ -12,6 +12,19 @@ import (
 
 const currentMemberKey = "currentMember"
 
+// OptionalLogin lets visitors without a token through, as a member with the
+// ID 0. A token that is sent has to be valid.
+func OptionalLogin() gin.HandlerFunc {
+	requireLogin := RequireLogin()
+	return func(c *gin.Context) {
+		if c.GetHeader("Authorization") == "" {
+			c.Set(currentMemberKey, entity.Member{})
+			return
+		}
+		requireLogin(c)
+	}
+}
+
 // RequireLogin answers 401 unless the request carries a valid
 // "Authorization: Bearer <token>" header.
 func RequireLogin() gin.HandlerFunc {
@@ -53,6 +66,7 @@ func RequireSelf(param string) gin.HandlerFunc {
 }
 
 // currentMember returns the member that the token of this request belongs to.
+// Its ID is 0 for a visitor, which only happens after OptionalLogin.
 func currentMember(c *gin.Context) entity.Member {
 	return c.MustGet(currentMemberKey).(entity.Member)
 }

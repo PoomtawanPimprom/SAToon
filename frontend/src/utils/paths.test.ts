@@ -2,7 +2,7 @@ import { loginPath, pageAfterLogin } from "./paths";
 
 test("a login leads back to the page that asked for it", () => {
   const page = "/Publish_Series?edit=3";
-  expect(pageAfterLogin(loginPath(page).slice(1))).toBe(page);
+  expect(pageAfterLogin(loginPath(page).replace("/Login", ""))).toBe(page);
   expect(pageAfterLogin("")).toBe("/Home");
 });
 

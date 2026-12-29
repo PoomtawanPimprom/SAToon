@@ -1,6 +1,7 @@
 import { ConfigProvider } from "antd";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { siteTheme } from "./constants/theme";
+import MembersOnly from "./pages/component/MembersOnly";
 import Login from "./pages/login/login";
 import Register from "./pages/register/register";
 import Dashboard from "./pages/dashboard/dashboard";
@@ -23,7 +24,8 @@ function App() {
     <ConfigProvider theme={siteTheme}>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Login />} />
+          <Route path="/" element={<Navigate to="/Home" replace />} />
+          <Route path="/Login" element={<Login />} />
           <Route path="/Register" element={<Register />} />
           <Route path="/Home" element={<Dashboard />} />
           <Route path="/cartoon/:cartoonId" element={<CartoonPage />} />
@@ -35,17 +37,19 @@ function App() {
             path="/cartoon/:cartoonId/episode/:episodeId/comments"
             element={<CommentPage />}
           />
-          <Route path="/Account" element={<Account />} />
-          <Route path="/Buycoin" element={<BuyCoin />} />
-          <Route path="/Coins" element={<CoinHistory />} />
-          <Route path="/Topups" element={<TopUps />} />
-          <Route path="/Bookshelf" element={<BookshelfFollowed />} />
-          <Route path="/Bookshelf/Followed" element={<BookshelfFollowed />} />
-          <Route path="/Bookshelf/History" element={<BookshelfHistory />} />
-          <Route path="/Bookshelf/Bought" element={<BookshelfBought />} />
-          <Route path="/Publish" element={<Publish />} />
-          <Route path="/Publish_Series" element={<PublishSeries />} />
-          <Route path="/Publish_Episodes" element={<PublishEpisodes />} />
+          <Route element={<MembersOnly />}>
+            <Route path="/Account" element={<Account />} />
+            <Route path="/Buycoin" element={<BuyCoin />} />
+            <Route path="/Coins" element={<CoinHistory />} />
+            <Route path="/Topups" element={<TopUps />} />
+            <Route path="/Bookshelf" element={<BookshelfFollowed />} />
+            <Route path="/Bookshelf/Followed" element={<BookshelfFollowed />} />
+            <Route path="/Bookshelf/History" element={<BookshelfHistory />} />
+            <Route path="/Bookshelf/Bought" element={<BookshelfBought />} />
+            <Route path="/Publish" element={<Publish />} />
+            <Route path="/Publish_Series" element={<PublishSeries />} />
+            <Route path="/Publish_Episodes" element={<PublishEpisodes />} />
+          </Route>
           {/* Also the addresses from before cartoons had their own. */}
           <Route path="*" element={<Navigate to="/Home" replace />} />
         </Routes>

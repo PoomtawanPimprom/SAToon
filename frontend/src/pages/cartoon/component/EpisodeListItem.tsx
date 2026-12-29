@@ -12,6 +12,8 @@ interface EpisodeListItemProps {
   /** Address of the page to read it on. */
   readPath: string;
   onBuy: () => Promise<void>;
+  /** For visitors: where to log in before buying. */
+  loginPath?: string;
 }
 
 function EpisodeListItem({
@@ -20,6 +22,7 @@ function EpisodeListItem({
   coins,
   readPath,
   onBuy,
+  loginPath,
 }: EpisodeListItemProps) {
   const [isAsking, setIsAsking] = useState(false);
   const [isBuying, setIsBuying] = useState(false);
@@ -44,12 +47,20 @@ function EpisodeListItem({
         </Link>
       );
     }
+    const buyLabel = `ซื้อตอนที่ ${episode.Epnumber} ราคา ${episode.Price} เหรียญ`;
+    if (loginPath) {
+      return (
+        <Link to={loginPath} className="btn" aria-label={buyLabel}>
+          ซื้อ {episode.Price} เหรียญ
+        </Link>
+      );
+    }
     if (!isAsking) {
       return (
         <button
           type="button"
           className="btn"
-          aria-label={`ซื้อตอนที่ ${episode.Epnumber} ราคา ${episode.Price} เหรียญ`}
+          aria-label={buyLabel}
           onClick={() => setIsAsking(true)}
         >
           ซื้อ {episode.Price} เหรียญ

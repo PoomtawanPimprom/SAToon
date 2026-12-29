@@ -15,6 +15,8 @@ export const getUsername = () => Cookies.get(USERNAME);
 
 export const getToken = () => localStorage.getItem(TOKEN);
 
+export const isLoggedIn = () => Boolean(getToken() && getUsername());
+
 export const startSession = (username: string, token: string) => {
   Cookies.set(USERNAME, username, { expires: EXPIRES_IN_DAYS });
   localStorage.setItem(TOKEN, token);

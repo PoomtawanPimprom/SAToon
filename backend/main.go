@@ -27,23 +27,32 @@ func setupRouter() *gin.Engine {
 	r.SetTrustedProxies(nil)
 	r.Use(CORSMiddleware())
 
-	// Public routes: everything else needs a token.
 	r.POST("/members", controller.CreateMember)
 	r.POST("/login", controller.LoginByUsername)
+
+	// What visitors may see without a login. Episodes that cost coins stay shut.
+	public := r.Group("", controller.OptionalLogin())
+	public.GET("/home", controller.GetCartoonToDashboard)
+	public.GET("/categories", controller.GetCategories)
+	public.GET("/cartoon/:ID", controller.GetCartoonByID)
+	public.GET("/episodes/:ID", controller.GetEpisodeByID)
+	public.GET("/episode/:ID", controller.GetChapterByID)
+	public.GET("/comments/:ID", controller.GetComment)
+	public.GET("/cartoon/rating", controller.GetCartoonRating1stID)
+	public.GET("/cartoon/ratings2nd", controller.GetCartoonRating2ndID)
+	public.GET("/cartoon/ratings3th", controller.GetCartoonRating3thID)
+
+	// Everything else needs a token.
 
 	// RequireSelf("x") only lets members through whose own ID is in ":x".
 	api := r.Group("", controller.RequireLogin())
 	// User Routes
 	//All page
-	api.GET("/members", controller.ListMember)
 	api.GET("/login/:username", controller.GetMemberByUsername)
 	//Page.account
 	api.PUT("/members/:ID/password", controller.RequireSelf("ID"), controller.UpdatePassword)
 	api.PUT("/members/:ID/email", controller.RequireSelf("ID"), controller.UpdateEmail)
 	//Page.publish
-	api.GET("/cartoon/:ID", controller.GetCartoonByID)
-	api.GET("/episodes/:ID", controller.GetEpisodeByID)
-	api.GET("/episode/:ID", controller.GetChapterByID)
 	api.POST("/episodes/:ID", controller.CreateEpisodes)
 	api.PUT("/episode/:ID", controller.UpdateEpisode)
 	api.DELETE("/episode/:ID", controller.DeleteEpisode)
@@ -60,18 +69,13 @@ func setupRouter() *gin.Engine {
 	api.POST("/topups/:ID/approve", controller.RequireAdmin(), controller.ApproveTopUp)
 	api.POST("/topups/:ID/reject", controller.RequireAdmin(), controller.RejectTopUp)
 	//Page.Catagories
-	api.GET("/categories", controller.GetCategories)
 	api.GET("/cartoons/:ID", controller.RequireSelf("ID"), controller.GetCartoon)
-
-	//Page.Dashboard
-	api.GET("/home", controller.GetCartoonToDashboard)
 
 	//Page.paymentEpisode
 	api.POST("/PaymentEP/:member_ID/:ID_E", controller.RequireSelf("member_ID"), controller.UpdatePaymentEp)
 
 	//Page.Comment
 	api.POST("/comments/:ID/:IDep", controller.RequireSelf("ID"), controller.CreateComment)
-	api.GET("/comments/:ID", controller.GetComment)
 	api.DELETE("/comments/:ID", controller.DeleteComment)
 
 	//Page.Bookshelf/follow
@@ -89,10 +93,6 @@ func setupRouter() *gin.Engine {
 	api.POST("/cartoon/ratings/:mem4RatingID/:toon4RatingID", controller.RequireSelf("mem4RatingID"), controller.CreateRating)
 	api.GET("/cartoon/ratingCheck/:mem4RatingID/:toon4RatingID", controller.RequireSelf("mem4RatingID"), controller.CheckCartoonRatingByID)
 	api.DELETE("/cartoon/ratingDEL/:mem4RatingID/:toon4RatingID", controller.RequireSelf("mem4RatingID"), controller.DeleteRating)
-
-	api.GET("/cartoon/rating", controller.GetCartoonRating1stID)
-	api.GET("/cartoon/ratings2nd", controller.GetCartoonRating2ndID)
-	api.GET("/cartoon/ratings3th", controller.GetCartoonRating3thID)
 
 	//Page.Bookshelf/paymentEpisodes
 	api.GET("/bookshelf/paymentEpisodes/:ID", controller.RequireSelf("ID"), controller.GetCartoonPaymentEpisodesByID)
