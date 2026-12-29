@@ -8,10 +8,12 @@ import (
 	"os"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/Chinnapatz/ProjectSA/auth"
 	"github.com/Chinnapatz/ProjectSA/entity"
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
 const picture = "data:image/png;base64,AAAA"
@@ -36,7 +38,7 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-// call sends a request as the member and returns the status and the data.
+// call sends a request as the member, or as a visitor when its ID is 0, and returns the status and the data.
 func call(t *testing.T, member entity.Member, method, path string, body any) (int, any) {
 	t.Helper()
 	payload, err := json.Marshal(body)
@@ -44,7 +46,9 @@ func call(t *testing.T, member entity.Member, method, path string, body any) (in
 		t.Fatal(err)
 	}
 	request := httptest.NewRequest(method, path, bytes.NewReader(payload))
-	request.Header.Set("Authorization", "Bearer "+auth.IssueToken(member.ID))
+	if member.ID != 0 {
+		request.Header.Set("Authorization", "Bearer "+auth.IssueToken(member.ID))
+	}
 	response := httptest.NewRecorder()
 	router.ServeHTTP(response, request)
 	var answer struct{ Data any }
@@ -294,6 +298,133 @@ func TestCommentsAreDeletedByTheirWriterOrAnAdmin(t *testing.T) {
 	if list := ok(t, reader, "GET", fmt.Sprintf("/comments/%d", episode), nil).([]any); len(list) != 0 {
 		t.Errorf("got %v", list)
 	}
+}
+
+func TestAuthorsHaveAPage(t *testing.T) {
+	author, reader, visitor := newMember(t, "author", 7), newMember(t, "reader", 0), entity.Member{}
+	first, second := newCartoon(t, author, "1"), newCartoon(t, author, "2")
+
+	page := ok(t, visitor, "GET", fmt.Sprintf("/authors/%d", author.ID), nil)
+	list := field(page, "Cartoons").([]any)
+	if field(page, "Username") != author.Username || len(list) != 2 || idOf(list[0]) != second || idOf(list[1]) != first {
+		t.Errorf("got %v", page)
+	}
+	for _, private := range []string{"Email", "Coins"} {
+		if _, found := page.(map[string]any)[private]; found {
+			t.Errorf("the page tells the %s of the author", private)
+		}
+	}
+	if got := field(ok(t, visitor, "GET", fmt.Sprintf("/cartoon/%d", first), nil), "Author"); got != author.Username {
+		t.Errorf("the author of the cartoon is %v", got)
+	}
+	// Members who published nothing stay unknown.
+	refuse(t, 404, visitor, "GET", fmt.Sprintf("/authors/%d", reader.ID), nil)
+}
+
+func TestVisitorsReadWhatIsFree(t *testing.T) {
+	author, visitor := newMember(t, "author", 0), entity.Member{}
+	cartoon := newCartoon(t, author, "")
+	free, paid := newEpisode(t, author, cartoon, 1, 0), newEpisode(t, author, cartoon, 2, 10)
+	comments := fmt.Sprintf("/comments/%d", free)
+	ok(t, author, "POST", fmt.Sprintf("/comments/%d/%d", author.ID, free), map[string]any{"Message": "hi"})
+
+	for _, path := range []string{"/home", "/categories", "/cartoon/rating", fmt.Sprintf("/cartoon/%d", cartoon), fmt.Sprintf("/episode/%d", free)} {
+		ok(t, visitor, "GET", path, nil)
+	}
+	list := ok(t, visitor, "GET", fmt.Sprintf("/episodes/%d", cartoon), nil).([]any)
+	if field(list[0], "CanRead") != true || field(list[1], "CanRead") != false {
+		t.Errorf("got %v", list)
+	}
+	list = ok(t, visitor, "GET", comments, nil).([]any)
+	if len(list) != 1 || field(list[0], "Username") != author.Username || field(list[0], "Message") != "hi" {
+		t.Errorf("got %v", list)
+	}
+
+	refuse(t, 403, visitor, "GET", fmt.Sprintf("/episode/%d", paid), nil)
+	for _, request := range [][2]string{
+		{"POST", "/comments/0/" + fmt.Sprint(free)},
+		{"DELETE", fmt.Sprintf("/comments/%d", idOf(list[0]))},
+		{"POST", "/PaymentEP/0/" + fmt.Sprint(paid)},
+		{"POST", "/cartoons/0"},
+		{"GET", "/coins/0"},
+		{"GET", "/topups"},
+	} {
+		refuse(t, 401, visitor, request[0], request[1], nil)
+	}
+	// A token that does not count is not the same as none.
+	refuse(t, 401, entity.Member{Model: gorm.Model{ID: 999999}}, "GET", "/home", nil)
+}
+
+func TestCoinHistoryExplainsTheBalance(t *testing.T) {
+	author, reader, admin := newMember(t, "author", 0), newMember(t, "reader", 0), newMember(t, "admin", 0)
+	t.Setenv("SATOON_ADMINS", admin.Username)
+	cartoon := newCartoon(t, author, "")
+	episode := newEpisode(t, author, cartoon, 3, 45)
+
+	topUp := fmt.Sprintf("/package/%d/1", reader.ID)
+	ok(t, admin, "POST", fmt.Sprintf("/topups/%d/approve", idOf(ok(t, reader, "POST", topUp, nil))), nil)
+	ok(t, admin, "POST", fmt.Sprintf("/topups/%d/reject", idOf(ok(t, reader, "POST", topUp, nil))), nil)
+	ok(t, reader, "POST", topUp, nil)
+	ok(t, reader, "POST", fmt.Sprintf("/PaymentEP/%d/%d", reader.ID, episode), nil)
+	// A later price does not change what was paid.
+	ok(t, author, "PUT", fmt.Sprintf("/episode/%d", episode), episodeBody("x", 3, 90))
+
+	path := fmt.Sprintf("/coins/%d", reader.ID)
+	list := ok(t, reader, "GET", path, nil).([]any)
+	want := []struct {
+		kind   string
+		coins  float64
+		status any
+	}{{"purchase", -45, nil}, {"topup", 185, "pending"}, {"topup", 185, "rejected"}, {"topup", 185, "approved"}}
+	if len(list) != len(want) {
+		t.Fatalf("got %v", list)
+	}
+	for i, entry := range want {
+		if field(list[i], "Kind") != entry.kind || field(list[i], "Coins") != entry.coins || field(list[i], "Status") != entry.status {
+			t.Errorf("entry %d: got %v, want %v", i, list[i], entry)
+		}
+	}
+	if field(list[0], "CartoonID") != float64(cartoon) || field(list[0], "Epnumber") != 3.0 || coinsOf(reader) != 140 {
+		t.Errorf("got %v and %d coins", list[0], coinsOf(reader))
+	}
+
+	list = ok(t, author, "GET", fmt.Sprintf("/coins/%d", author.ID), nil).([]any)
+	if len(list) != 1 || field(list[0], "Kind") != "sale" || field(list[0], "Coins") != 31.0 {
+		t.Errorf("got %v", list)
+	}
+	refuse(t, 403, author, "GET", path, nil)
+}
+
+func TestChangingTheAccountNeedsThePassword(t *testing.T) {
+	hash, err := auth.HashPassword("old")
+	if err != nil {
+		t.Fatal(err)
+	}
+	member, other := newMember(t, "member", 0), newMember(t, "other", 0)
+	entity.DB().Model(&member).Update("password", hash)
+	emailPath, passwordPath := fmt.Sprintf("/members/%d/email", member.ID), fmt.Sprintf("/members/%d/password", member.ID)
+	email := func(password, address string) map[string]any {
+		return map[string]any{"CurrentPassword": password, "Email": address}
+	}
+
+	refuse(t, 400, member, "PUT", emailPath, email("wrong", "new@example.test"))
+	refuse(t, 400, member, "PUT", emailPath, email("old", "no address"))
+	refuse(t, 403, other, "PUT", emailPath, email("old", "new@example.test"))
+	if got := field(ok(t, member, "PUT", emailPath, email("old", "new@example.test")), "Email"); got != "new@example.test" {
+		t.Errorf("e-mail is %v", got)
+	}
+
+	refuse(t, 400, member, "PUT", passwordPath, map[string]any{"CurrentPassword": "wrong", "NewPassword": "new"})
+	ok(t, member, "PUT", passwordPath, map[string]any{"CurrentPassword": "old", "NewPassword": "new"})
+	login := func(password string) map[string]any {
+		return map[string]any{"Username": member.Username, "Password": password}
+	}
+	refuse(t, 400, member, "POST", "/login", login("old"))
+	ok(t, member, "POST", "/login", login("new"))
+	ok(t, member, "GET", "/home", nil)
+	// Tokens from before the last change do not count any more.
+	entity.DB().Model(&member).Update("password_changed_at", time.Now().Add(time.Hour))
+	refuse(t, 401, member, "GET", "/home", nil)
 }
 
 func TestLikingTwiceCountsOnce(t *testing.T) {

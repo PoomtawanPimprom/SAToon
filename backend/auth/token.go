@@ -59,27 +59,27 @@ func issueToken(memberID uint, expiresAt time.Time) string {
 	return payload + "." + sign(payload)
 }
 
-// VerifyToken returns the member the token was issued to.
-func VerifyToken(token string) (uint, error) {
+// VerifyToken returns the member the token was issued to, and when.
+func VerifyToken(token string) (uint, time.Time, error) {
 	end := strings.LastIndex(token, ".")
 	if end < 0 {
-		return 0, ErrInvalidToken
+		return 0, time.Time{}, ErrInvalidToken
 	}
 	payload, signature := token[:end], token[end+1:]
 	if !hmac.Equal([]byte(signature), []byte(sign(payload))) {
-		return 0, ErrInvalidToken
+		return 0, time.Time{}, ErrInvalidToken
 	}
 
 	id, expiry, _ := strings.Cut(payload, ".")
 	memberID, err := strconv.ParseUint(id, 10, 64)
 	if err != nil {
-		return 0, ErrInvalidToken
+		return 0, time.Time{}, ErrInvalidToken
 	}
 	expiresAt, err := strconv.ParseInt(expiry, 10, 64)
 	if err != nil || time.Now().Unix() >= expiresAt {
-		return 0, ErrInvalidToken
+		return 0, time.Time{}, ErrInvalidToken
 	}
-	return uint(memberID), nil
+	return uint(memberID), time.Unix(expiresAt, 0).Add(-tokenLifetime), nil
 }
 
 func sign(payload string) string {

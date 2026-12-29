@@ -87,12 +87,12 @@ test("sends the token of the logged-in member", async () => {
   });
 });
 
-test("401 ends the session and returns to the login page, 403 does not", async () => {
+test("401 ends the session and asks for a login, 403 does not", async () => {
   const originalLocation = window.location;
   const assign = jest.fn();
   Object.defineProperty(window, "location", {
     configurable: true,
-    value: { ...originalLocation, assign },
+    value: { pathname: "/cartoon/3", search: "", assign },
   });
 
   startSession("a", "secret-token");
@@ -105,7 +105,7 @@ test("401 ends the session and returns to the login page, 403 does not", async (
   expect(await getData("/x")).toBe(false);
   expect(getToken()).toBeNull();
   expect(getUsername()).toBeUndefined();
-  expect(assign).toHaveBeenCalledWith("/");
+  expect(assign).toHaveBeenCalledWith("/Login?next=%2Fcartoon%2F3");
 
   Object.defineProperty(window, "location", {
     configurable: true,

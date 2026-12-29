@@ -1,9 +1,10 @@
-.publish-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px 24px;
+.publish-page {
+  margin-bottom: 24px;
+}
+
+.publish-page a {
+  color: var(--magenta-dark);
+  font-weight: 500;
 }
 
 .publish-list {

@@ -19,6 +19,9 @@ export function useTopRatedCartoon(rank: Rank): Cartoon | undefined {
   }, [rank]);
 
   useEffect(() => {
+    if (!cartoonId) {
+      return;
+    }
     const loadCartoon = async () => {
       const result = await getCartoonById(cartoonId);
       if (result) {

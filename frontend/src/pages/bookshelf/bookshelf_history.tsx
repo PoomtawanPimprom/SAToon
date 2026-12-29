@@ -1,24 +1,11 @@
-import { useNavigate } from "react-router";
 import { useMemberItems } from "../../hooks/useMemberItems";
-import { ReadCartoon } from "../../interfaces/models";
 import { getReadingHistory } from "../../services/https/bookshelf";
-import { setSelectedCartoonId, setSelectedEpisodeId } from "../../utils/session";
+import { cartoonPath, episodePath } from "../../utils/paths";
 import BookshelfItem from "./component/BookshelfItem";
 import BookshelfLayout from "./component/BookshelfLayout";
 
 function BookshelfHistory() {
-  const navigate = useNavigate();
   const cartoons = useMemberItems(getReadingHistory);
-
-  const continueReading = (cartoon: ReadCartoon) => {
-    setSelectedCartoonId(cartoon.ID);
-    if (cartoon.EpisodeID) {
-      setSelectedEpisodeId(cartoon.EpisodeID);
-      navigate("/Home/cartoon/episodes");
-    } else {
-      navigate("/Home/cartoon");
-    }
-  };
 
   return (
     <BookshelfLayout
@@ -35,7 +22,11 @@ function BookshelfHistory() {
               ? `อ่านต่อ ตอนที่ ${cartoon.Epnumber}`
               : "เปิดหน้าเรื่อง"
           }
-          onClick={() => continueReading(cartoon)}
+          to={
+            cartoon.EpisodeID
+              ? episodePath(cartoon.ID, cartoon.EpisodeID)
+              : cartoonPath(cartoon.ID)
+          }
         />
       ))}
     </BookshelfLayout>

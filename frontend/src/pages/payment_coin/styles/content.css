@@ -2,6 +2,16 @@
   font-size: 19px;
 }
 
+.coin-balance a {
+  margin-left: 10px;
+  color: #fff;
+  text-underline-offset: 5px;
+}
+
+.coin-balance a:hover {
+  color: var(--mint);
+}
+
 .coin-packages {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));

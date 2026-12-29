@@ -3,6 +3,7 @@
 export interface Member {
   ID: number;
   Username: string;
+  Email: string;
   Coins: number;
   /** Admins confirm the payment of coin top-ups. */
   IsAdmin?: boolean;
@@ -13,9 +14,6 @@ export interface LoggedInMember extends Member {
   Token: string;
 }
 
-/** What members can see of each other. */
-export type MemberSummary = Pick<Member, "ID" | "Username">;
-
 export interface Cartoon {
   ID: number;
   CreatedAt: string;
@@ -25,6 +23,20 @@ export interface Cartoon {
   Horizontal_Thumbnail: string;
   Datetime: string;
   CategoriesID: number | null;
+  MemberID: number | null;
+}
+
+/** A cartoon with the name of its author. */
+export interface SignedCartoon extends Cartoon {
+  Author: string;
+}
+
+/** What everyone can see of a member who publishes. */
+export interface Author {
+  ID: number;
+  Username: string;
+  /** Newest first. */
+  Cartoons: Cartoon[];
 }
 
 export interface Episode {
@@ -78,12 +90,30 @@ export interface Comment {
   Message: string;
   Datetime: string;
   MemberID: number | null;
+  /** The writer. */
+  Username: string;
 }
 
 export interface CoinPackage {
   ID: number;
   Price: number;
   Coin: number;
+}
+
+/** Something that changed the coins of a member. */
+export interface CoinEntry {
+  Kind: "topup" | "purchase" | "sale";
+  At: string;
+  /** Negative when they were spent. */
+  Coins: number;
+  /** Only for top-ups: the coins count once it is approved. */
+  Status?: "pending" | "approved" | "rejected";
+  /** Only for top-ups: the price. */
+  Baht?: number;
+  /** Only for purchases and sales. */
+  CartoonID?: number;
+  CartoonTitle?: string;
+  Epnumber: number;
 }
 
 /** A coin top-up that waits for an admin. */

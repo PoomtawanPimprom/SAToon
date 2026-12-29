@@ -41,7 +41,7 @@ export function showPaymentError(text: string | undefined) {
 export function showTopUpRequested(coins: number) {
   dialog.fire(
     "ส่งคำขอแล้ว",
-    `คุณจะได้รับ ${coins.toLocaleString()} เหรียญ เมื่อผู้ดูแลยืนยันการชำระเงิน`,
+    `คุณจะได้รับ ${coins.toLocaleString()} เหรียญ เมื่อผู้ดูแลยืนยันการชำระเงิน ดูสถานะได้ที่ประวัติเหรียญ`,
     "success",
   );
 }

@@ -9,16 +9,20 @@ interface EpisodeListItemProps {
   isBought: boolean;
   /** Balance of the member; undefined until it has been loaded. */
   coins: number | undefined;
-  onOpen: () => void;
+  /** Address of the page to read it on. */
+  readPath: string;
   onBuy: () => Promise<void>;
+  /** For visitors: where to log in before buying. */
+  loginPath?: string;
 }
 
 function EpisodeListItem({
   episode,
   isBought,
   coins,
-  onOpen,
+  readPath,
   onBuy,
+  loginPath,
 }: EpisodeListItemProps) {
   const [isAsking, setIsAsking] = useState(false);
   const [isBuying, setIsBuying] = useState(false);
@@ -34,14 +38,21 @@ function EpisodeListItem({
   const renderAction = () => {
     if (isBought) {
       return (
-        <button
-          type="button"
+        <Link
+          to={readPath}
           className="btn btn--black"
           aria-label={`อ่านตอนที่ ${episode.Epnumber}`}
-          onClick={onOpen}
         >
           อ่าน
-        </button>
+        </Link>
+      );
+    }
+    const buyLabel = `ซื้อตอนที่ ${episode.Epnumber} ราคา ${episode.Price} เหรียญ`;
+    if (loginPath) {
+      return (
+        <Link to={loginPath} className="btn" aria-label={buyLabel}>
+          ซื้อ {episode.Price} เหรียญ
+        </Link>
       );
     }
     if (!isAsking) {
@@ -49,7 +60,7 @@ function EpisodeListItem({
         <button
           type="button"
           className="btn"
-          aria-label={`ซื้อตอนที่ ${episode.Epnumber} ราคา ${episode.Price} เหรียญ`}
+          aria-label={buyLabel}
           onClick={() => setIsAsking(true)}
         >
           ซื้อ {episode.Price} เหรียญ

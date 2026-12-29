@@ -1,18 +1,17 @@
 import { useEffect, useState } from "react";
 import { Popover } from "antd";
 import dayjs from "dayjs";
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
 import "./styles/notifications.css";
 import { Notification } from "../../interfaces/models";
 import {
   getNotifications,
   markNotificationsSeen,
 } from "../../services/https/notifications";
-import { setSelectedCartoonId } from "../../utils/session";
+import { cartoonPath } from "../../utils/paths";
 
 /** Tells about new episodes of followed cartoons, only on this site. */
 function NotificationBell({ memberId }: { memberId: number | undefined }) {
-  const navigate = useNavigate();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const newCount = notifications.filter(({ IsNew }) => IsNew).length;
@@ -37,12 +36,6 @@ function NotificationBell({ memberId }: { memberId: number | undefined }) {
     }
   };
 
-  const openCartoon = (cartoonId: number) => {
-    onOpenChange(false);
-    setSelectedCartoonId(cartoonId);
-    navigate("/Home/cartoon");
-  };
-
   const list =
     notifications.length === 0 ? (
       <p className="notifications-empty">
@@ -52,7 +45,10 @@ function NotificationBell({ memberId }: { memberId: number | undefined }) {
       <ul className="notifications">
         {notifications.map((one) => (
           <li key={one.EpisodeID}>
-            <button type="button" onClick={() => openCartoon(one.CartoonID)}>
+            <Link
+              to={cartoonPath(one.CartoonID)}
+              onClick={() => onOpenChange(false)}
+            >
               <img className="cover" src={one.Thumbnail} alt="" />
               <span className="notification-text">
                 <span className="notification-title">{one.CartoonTitle}</span>
@@ -64,7 +60,7 @@ function NotificationBell({ memberId }: { memberId: number | undefined }) {
                 </span>
               </span>
               {one.IsNew && <span className="notification-new">ใหม่</span>}
-            </button>
+            </Link>
           </li>
         ))}
       </ul>

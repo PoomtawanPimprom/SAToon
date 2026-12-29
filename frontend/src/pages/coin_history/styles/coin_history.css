@@ -1,0 +1,51 @@
+.coin-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coin-history li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 0;
+}
+
+.coin-history-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.coin-history-title {
+  font-weight: 500;
+}
+
+.coin-history-title a {
+  color: var(--magenta-dark);
+}
+
+.coin-history-date {
+  color: var(--grey);
+  font-size: 15px;
+}
+
+.coin-history-coins {
+  flex: none;
+  text-align: right;
+}
+
+.coin-history-amount {
+  font-size: 22px;
+  font-weight: 500;
+}
+
+/* These coins are not part of the balance. */
+.coin-history-coins--open .coin-history-amount {
+  color: var(--grey);
+  font-weight: 300;
+}
+
+.coin-history-status {
+  font-size: 15px;
+}

@@ -1,13 +1,16 @@
 import { Form, Input } from "antd";
-import { Link, useNavigate } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import AuthLayout from "../component/AuthLayout";
 import { useStatusMessage } from "../../hooks/useStatusMessage";
 import { RegisterPayload } from "../../interfaces/payloads";
 import { createMember } from "../../services/https/members";
+import { sameAs } from "../../utils/sameAs";
 
 function Register() {
   const navigate = useNavigate();
+  // Names the page to open after the login.
+  const { search } = useLocation();
   const [form] = Form.useForm();
   const { contextHolder, showSuccess, showError } = useStatusMessage();
 
@@ -15,7 +18,7 @@ function Register() {
     const result = await createMember(values);
     if (result.status) {
       showSuccess("บันทึกข้อมูลสำเร็จ");
-      setTimeout(() => navigate("/"), 2000);
+      setTimeout(() => navigate(`/Login${search}`), 2000);
     } else {
       showError("บันทึกข้อมูลไม่สำเร็จ");
     }
@@ -63,14 +66,7 @@ function Register() {
           dependencies={["Password"]}
           rules={[
             { required: true, message: "กรอกรหัสผ่านอีกครั้ง" },
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                if (!value || getFieldValue("Password") === value) {
-                  return Promise.resolve();
-                }
-                return Promise.reject(new Error("รหัสผ่านสองช่องไม่ตรงกัน"));
-              },
-            }),
+            sameAs("Password"),
           ]}
         >
           <Input.Password name="password" autoComplete="new-password" />
@@ -80,7 +76,7 @@ function Register() {
         </button>
       </Form>
       <p className="auth-switch">
-        มีบัญชีแล้ว <Link to="/">เข้าสู่ระบบ</Link>
+        มีบัญชีแล้ว <Link to={`/Login${search}`}>เข้าสู่ระบบ</Link>
       </p>
     </AuthLayout>
   );

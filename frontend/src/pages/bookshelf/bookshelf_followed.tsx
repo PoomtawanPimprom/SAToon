@@ -1,18 +1,11 @@
-import { useNavigate } from "react-router";
 import { useMemberItems } from "../../hooks/useMemberItems";
 import { getFollowedCartoons } from "../../services/https/bookshelf";
-import { setSelectedCartoonId } from "../../utils/session";
+import { cartoonPath } from "../../utils/paths";
 import BookshelfItem from "./component/BookshelfItem";
 import BookshelfLayout from "./component/BookshelfLayout";
 
 function BookshelfFollowed() {
-  const navigate = useNavigate();
   const cartoons = useMemberItems(getFollowedCartoons);
-
-  const openCartoon = (cartoonId: number) => {
-    setSelectedCartoonId(cartoonId);
-    navigate("/Home/cartoon");
-  };
 
   return (
     <BookshelfLayout
@@ -25,7 +18,7 @@ function BookshelfFollowed() {
           key={index}
           title={cartoon.Title}
           thumbnail={cartoon.Square_Thumbnail}
-          onClick={() => openCartoon(cartoon.ID)}
+          to={cartoonPath(cartoon.ID)}
         />
       ))}
     </BookshelfLayout>

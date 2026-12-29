@@ -169,6 +169,12 @@ func GetCartoon(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": published})
 }
 
+// signedCartoon is a cartoon with the name of its author.
+type signedCartoon struct {
+	entity.Cartoon
+	Author string
+}
+
 // GET /cartoon/:ID
 func GetCartoonByID(c *gin.Context) {
 	var cartoon entity.Cartoon
@@ -176,5 +182,10 @@ func GetCartoonByID(c *gin.Context) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "cartoon not found"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"data": cartoon})
+	var author entity.Member
+	if err := entity.DB().Select("username").Where("id = ?", cartoon.MemberID).Limit(1).Find(&author).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": signedCartoon{Cartoon: cartoon, Author: author.Username}})
 }
