@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Dropdown } from "antd";
 import { Link, useLocation, useNavigate } from "react-router";
 import "./styles/topmenu.css";
+import CoinBalance from "./CoinBalance";
 import NotificationBell from "./NotificationBell";
 import { getMemberByUsername } from "../../services/https/members";
 import { loginPath } from "../../utils/paths";
@@ -88,8 +89,7 @@ function Topmenu() {
             className="topmenu-coins"
             aria-label={`คุณมี ${coins ?? 0} เหรียญ เติมเหรียญ`}
           >
-            <img src={require("./pictures/image-4.png")} alt="" />
-            {coins}
+            <CoinBalance coins={coins} />
           </Link>
           <Link to="/Publish" className="btn topmenu-publish">
             เผยแพร่ผลงาน

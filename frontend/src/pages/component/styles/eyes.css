@@ -1,0 +1,52 @@
+/* Each eye opens and shuts around its own middle, in units of the drawing. */
+.eye {
+  transition:
+    transform var(--motion-200) var(--ease-out),
+    opacity var(--motion-100);
+  animation: eye-open var(--motion-300) var(--ease-out);
+}
+
+.eye--left {
+  transform-origin: 91px 184px;
+}
+
+.eye--right {
+  transform-origin: 246px 142px;
+}
+
+.eyes--closed .eye {
+  opacity: 0;
+  transform: scaleY(0.08);
+}
+
+.eye-pupil {
+  transform: translate(var(--look-x, -14px), var(--look-y, 34px));
+  transition: transform var(--motion-150) var(--ease-out);
+}
+
+.eye-lashes {
+  opacity: 0;
+  transition: opacity var(--motion-100);
+}
+
+.eyes--closed .eye-lashes {
+  opacity: 1;
+}
+
+@keyframes eye-open {
+  from {
+    transform: scaleY(0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eye {
+    animation: none;
+  }
+
+  .eye,
+  .eye-pupil,
+  .eye-lashes {
+    transition: none;
+  }
+}

@@ -4,6 +4,13 @@
   --mint: #6ae4ac;
   --mint-pale: #e4f9ee;
   --grey: #4a4a4a;
+
+  /* Motion: these durations only, and only for transform, opacity and colour. */
+  --motion-100: 100ms;
+  --motion-150: 150ms;
+  --motion-200: 200ms;
+  --motion-300: 300ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 * {
@@ -140,7 +147,13 @@ p {
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition:
+    background-color var(--motion-150),
+    transform var(--motion-100);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn:hover {
@@ -221,8 +234,40 @@ p {
   border-color: #8a8a8a !important;
 }
 
+/* What arrives on a page: its hero and content, and later loaded, found or
+   added items. What was there already stays still. */
+.page-hero > *,
+.page-main > *,
+.home-top > *,
+.home-all > *,
+.comments > li {
+  animation: arrive var(--motion-200) var(--ease-out) backwards;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .page-hero > *,
+  .page-main > *,
+  .home-top > *,
+  .home-all > *,
+  .comments > li,
+  .dialog.swal2-popup,
+  .dialog.swal2-popup .swal2-icon,
+  .dialog.swal2-popup .swal2-icon * {
+    animation: none !important;
+  }
+
   .btn {
     transition: none;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: none;
   }
 }

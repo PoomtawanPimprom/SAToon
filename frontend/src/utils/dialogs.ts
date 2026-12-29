@@ -28,12 +28,6 @@ export async function confirmDialog(
   return result.isConfirmed;
 }
 
-/** Shows the receipt, then reloads the page to refresh the coin balance. */
-export function showPaymentSuccess(text: string) {
-  dialog.fire("ชำระสำเร็จ!", text, "success");
-  setTimeout(() => window.location.reload(), 800);
-}
-
 export function showPaymentError(text: string | undefined) {
   dialog.fire("ชำระไม่สำเร็จ", text, "error");
 }
