@@ -1,593 +1,209 @@
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;&display=swap");
-
-
-.dashboardbackgroud{
-    margin: 0;
-    padding: 0;
-    outline: none;
-    border: none;
-    text-decoration: none;
-    box-sizing: border-box;
-    font-family: "Poppins", sans-serif;
-    
-
-
-    
-    background-attachment: fixed;
-    background: linear-gradient(170deg, #D4ADFC -0.89%, #5C469C 87.43%, #181818 157.59%);
-}
-
-.alltop {
-  
-    display: flex;
-    justify-content: center;
-    height: 480px;
-    
-
-}
-
-.dashboardmain {
-    position: relative;
-    justify-content: center;
-    align-items: center;
-    min-width: 10px;
-    max-width: 60%;
-    display: flex;
-    padding: 2rem;
-    
-}
-
-
-.imageshow img {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 420px;
-    
-    max-height: 480px;
-    border-radius: 20px;
-}
-
-.imageshow {
-    position: relative;
-    display: flex;
-    align-items: center;
-    
-    
-    transition: 0.3s;
-
-}
-
-.imageshow:hover {
-    transform: scale(1.02);
-
-}
-
-
-.infotopbox {
-    height: 100%;
-    background-color: #181818;
-    color: #fff;
-    padding: 1.5rem;
-    min-width: 350px;
-    border-radius: 20px;
-    
-
-}
-
-.info {
-    position: relative;
-    top: -10px;
-    left: 5px;
-    width: 100%;
-
-    
-}
-
-.infotop {
-    position: relative;
-    width: 40%;
-    height: 100%;
-    left: 20px;
-}
-
-.by {
-    color: #D4ADFC;
-    stroke: #fff;
-}
-
-.toonname {
-    user-select: none; 
-    -moz-user-select: none; 
-    -webkit-text-select: none; 
-    -webkit-user-select: none;
-    transition: 0.3s;
-}
-
-.toonname:hover {
-    transform: scale(1.03);
-    color: #B276FF;
-
-}
-.detailinfodash {
-    position: relative;
-    top: -20px;
-    width: 100%;
-    align-items: top;
- 
-}
-.infodashdt{
-    position: relative;
-    top: 0px;
-    height: 300px;
-    overflow-y: scroll;
-  scrollbar-width: none; 
-  -ms-overflow-style: none;
-}
-.infodashdt::-webkit-scrollbar { 
-    width: 0;
-    height: 0;
-}
-
-
-
-
-/* like */
-
-.like {
-    
-    position: relative;
-    width: 30px;
-    height: 30px;
-    bottom: 10px;
-    top: -3px;
-    right: 0px;
-    
-    
-}
-
-.likeicontop {
-    top: 10px;
-    position: relative;
-    height: 40px;
-    width: 100px;
-    padding: 0.5rem;
-    background-color: #ff5076;
-    border-radius: 100px;
-    display: flex;
-    transition: 0.3s;
-    
-}
-
-.sumlike{
-    color: #ebebeb;
-}
-
-.blankspace {
-    width: 70%;
-
-}
-
-.showlike {
-    position: relative;
-    display: flex;
-
-}
-
-.sumlike {
-    position: relative;
-    top: -17px;
-    font-size: large;
-    padding-right: 8px;
-    padding-left: 5px;
-    
-}
-
-.likeicontop:hover {
-    background-color: #ff93b7;
-    scale: 1.05;
-}
-
-.likeicontop:active{
-    background-color: #000000;
-}
-
-
-
-
-/* continue read */
-
-.continueread{
-
-    display: flex;
-    justify-content: center;
-    padding-top: 100px; 
-}
-
-.continuereadhead {
-    position: relative;
-    color: #fff;
-    left: 10px;
-    top: -15px;
-    
-}
-
-
-.coverpage1 img {
-    width: 180px;
-    height: 180px;
-    border-radius: 10px;
-    
-}
-
-.onelist {
-    position: relative;
-    width: 360px;
-    display: flex;
-    padding: 1rem;
-    background-color: rgba(24, 24, 24, 1);
-    border-radius: 20px;
-    transition: 0.3s;
-    
-
+/* The white cards may stick out of the oval; the heading below must not
+   touch it. */
+.home .page-oval {
+  bottom: -10px;
 }
 
-.onelist:hover {
-  background-color: #54347e;
-  
+.home-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
 }
 
-.infotoonlist1 {
-    position: relative;
-
-    top: 5px;
-    left: 20px;
-}
-
-.toonnamelist1 {
-
-    color: #fff;
-}
-
-.EP1 {
-    color: #B276FF;
-}
-
-.boxcontinueread {
-    width: 94%;
-    height: 250px;
-    padding: 1rem;
-    background-color: rgba(24, 24, 24, 0.6);
-    border-radius: 20px;
-    
-
-}
-
-.listcartooncontinueread {
-    
-    display: flex;
-    width: 1820px;
-    
-    
-
-    
-    
-}
-
-.listboxcn {
-    position: relative;
-    left: 5px;
-    top: 3px;
-    background-color: none;
-    padding-right: 13px;
-    transition: 0.2s;
-    
-}
-
-.listboxcn:hover {
-    transform: scale(1.03);
-}
-
-.remforslidebar {
-    width: 100%;
-    height: 178px;
-    overflow-x: auto;
-    position: relative;
-    top: -15px;
-    
-}
-
-
-
-
-
-
-
-
-/* rating */
-
-.ratingbox {
-    padding-right: 8px;
-    padding-left: 8px;
-    width: 100%;
-
-}
-
-.ratingtoptoon1 {
-    position: relative;
-    min-width: 360px;
-    display: flex;
-    padding: 1rem;
-    background-color: #fcaf3b;
-    border-radius: 20px;
-    transition: 0.3s;
-    height: 150px;
-    filter: drop-shadow(0px 0px 5px #7b6da1);
-    
-
-}
-
-.ratingtoptoon1:hover {
-    background-color: #fff0b8;
-    filter: drop-shadow(0px 0px 5px #ffd900);
-}
-
-.ratingtoptoon2 {
-    position: relative;
-    min-width: 360px;
-    display: flex;
-    padding: 1rem;
-    background-color: #99b7cf;
-    border-radius: 20px;
-    transition: 0.3s;
-    height: 150px;
-    filter: drop-shadow(0px 0px 5px #5b4d80);
-    
-
+.home-search {
+  flex: 1 1 330px;
+  min-width: 0;
+  max-width: 640px;
 }
 
-.ratingtoptoon2:hover {
-    background-color: #eaebec;
-    filter: drop-shadow(0px 0px 5px rgb(75, 213, 255));
+.home-title {
+  color: var(--mint);
+  font-size: clamp(44px, 6.4vw, 80px);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
-.ratingtoptoon3 {
-    position: relative;
-    min-width: 360px;
-    display: flex;
-    padding: 1rem;
-    background-color: #d65e26;
-    border-radius: 20px;
-    transition: 0.3s;
-    height: 150px;
-    filter: drop-shadow(0px 0px 5px #5b4d80);
-    
-
-}
-
-.ratingtoptoon3:hover {
-    background-color: #ffceba;
-    filter: drop-shadow(0px 0px 5px #ff0d0d);
-}
-
-
-.coverpagetoprating img {
-    width: 120px;
-    height: 120px;
-    border-radius: 10px;
-}
-
-.infotoontop {
-    position: relative;
-
-    top: -35px;
-    left: 20px;
+/* Breaks between the two halves only, never inside a word. */
+.home-title span {
+  display: inline-block;
 }
 
-.toptoonname {
-    position: relative;
-    top: -12px;
-    color: #000000;
-    font-size: x-large;
-    
+.home-search label {
+  display: block;
+  margin: 18px 0 10px;
+  font-size: 19px;
 }
 
-.rank1 {
-    color: rgb(255, 255, 255);
-    font-size: xxx-large;
-    filter: drop-shadow(3px 3px 2px #e28c3b);
+.home-search input {
+  width: 100%;
+  max-width: 460px;
+  height: 62px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 31px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  font-size: 19px;
 }
 
-.rank2 {
-    color: rgb(255, 255, 255);
-    font-size: xxx-large;
-    filter: drop-shadow(3px 3px 2px #8896b3);
+.home-eyes {
+  flex: none;
+  width: 340px;
+  max-width: 100%;
 }
 
-.rank3 {
-    color: rgb(255, 255, 255);
-    font-size: xxx-large;
-    filter: drop-shadow(3px 3px 2px #bb3523);
+.home-top-title {
+  margin: 20px 0 16px;
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
-
-.ratingbox {
-    width: 40%;
-    transition: 0.3s;
-    
-
+.home-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+  align-items: start;
+  gap: 24px;
+  min-height: 220px;
 }
 
-.ratingbox:hover {
-    transform: scale(1.03);
+.home-not-found {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 18px 26px;
+  border-radius: 30px;
+  background: #fff;
+  color: #000;
 }
-
-
-
 
-
-/* box rating */
-
-
-.cartoon {
-    display: flex;
-    min-width: 1000px;
-    width: 100%;
-    padding: 0.7rem;
-
+.home-all-title {
+  margin-top: 44px;
 }
-
 
-.ratinghead {
-    color: #fff;
-    left: 10px;
-    top: -2px;
+.home-all {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px 24px;
 }
 
-.boxratingshowmain {
-    width: 94%;
-    padding: 1rem;
-    border-radius: 20px;
-
+.home-publish {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  min-height: 147px;
+  padding: 16px 22px;
+  border-radius: 30px;
+  background: var(--mint);
+  font-size: 20px;
+  font-weight: 500;
 }
-
 
-.ratingshowmain {
-
-    display: flex;
-    justify-content: center;
-    padding-top: 50px;
+.home-publish .btn {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 17px;
+  font-weight: 400;
 }
-
-.headrating {
-    font-size: xxx-large;
-    color: #fdd1ff;
-    filter: drop-shadow(0px 0px 3px #ff7cff);
 
-
+.cartoon-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-radius: 16px;
+  color: #000;
+  text-decoration: none;
 }
 
-.headrating2 {
-    font-size: xx-large;
+.cartoon-card:hover {
+  color: #000;
 }
 
-.row {
-    overflow-x: auto;
-    display: flex;
-    justify-content: center;
-    
+.cartoon-card:hover .cartoon-card-title {
+  color: var(--magenta-dark);
 }
-
-
-
-
 
-/* cartoon */
-
-.cartoonlistshowdashboad {
-
-    display: flex;
-    justify-content: center;
-    padding-top: 80px;
-    padding-bottom: 10%;
-    
+.cartoon-card .cover {
+  width: 104px;
+  height: 147px;
+  border-radius: 16px;
 }
 
-.cartoonlistshowdashboadhead {
-    position: relative;
-    color: #fff;
-    left: 10px;
-    top: -2px;
+.cartoon-card-text {
+  min-width: 0;
 }
 
-
-.listshowdashboad {
-    position: relative;
-    width: 100%;
-    display: flex;
-    padding: 1rem;
-    background-color: rgba(24, 24, 24, 1);
-    border-radius: 20px;
-    transition: 0.3s;
-    
-    
-    
-
+.cartoon-card-title {
+  display: block;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
-.listshowdashboad:hover {
-    background-color: #54347e;
+.cartoon-card-genre {
+  display: block;
+  color: var(--grey);
 }
 
-.infotoonlist1 {
-    position: relative;
-    cursor: pointer;
-    top: 5px;
-    left: 20px;
+.cartoon-card-rank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: var(--mint);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
 }
 
-.toonnamelist1 {
-    color: #fff;
+.cartoon-card--large {
+  gap: 20px;
+  padding: 14px;
+  border-radius: 30px;
+  background: #fff;
 }
 
-.EP1 {
-    color: #B276FF;
+.cartoon-card--large .cover {
+  width: 136px;
+  height: 192px;
+  border-radius: 18px;
 }
-
-.boxcartoonlistshowdashboad {
-    position: relative;
-    
-    width: 96%;
-    min-height: 340px;
-    padding: 1rem;
-    background-color: rgba(24, 24, 24, 0.6);
-    border-radius: 20px;
 
+.cartoon-card--large .cartoon-card-title {
+  font-size: 24px;
 }
 
-.listcartoonlistshowdashboad {
-
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    flex-direction: row;
-    /* display: grid;
-    grid-template-columns: repeat(4, auto); */
-    padding: 0.7rem;
-    top: 0px;
-    justify-content: center;
-    
-
+.home-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 26px;
 }
 
-.listboxcartoonlistshowdashboad {
-    
-    position: relative;
-    display: flex;
-    justify-content: center;
-    transition: 0.2s;
-    padding-bottom: 20px;
-    padding-left: 15px;
-    padding-right: 1px;
-    min-width: 420px;
-    
-    
-
-    
-    
-    
+.home-genres button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: #000;
+  font: inherit;
+  cursor: pointer;
 }
 
-.listboxcartoonlistshowdashboad:hover {
-    transform: scale(1.03);
-    
-
+.home-genres button:hover {
+  background: #fbe3f1;
 }
-
-.remforslidebarcartoonlistshowdashboad {
-    padding-top: 10px;
 
-    width: 100%;
-    
+.home-genres button[aria-pressed="true"] {
+  background: var(--magenta);
+  color: #fff;
 }

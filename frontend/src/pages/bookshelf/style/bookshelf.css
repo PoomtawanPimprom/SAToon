@@ -1,79 +1,74 @@
-.MainBackgroundColor {
-  background: linear-gradient(170deg,#d4adfc -0.89%,#5c469c 87.43%,#181818 157.59%);
-  background-attachment: fixed;
-}
-
-.menubar-bookshelf{
-  z-index: 999;
-}
-.Content-Content.Part {
+.shelf-menu {
   display: flex;
-  flex-direction: column;
-  height: 98vh;
-  padding: 10px 20px 10px 10px;
-  background-color: 181818;
-  opacity: 0.1;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
 }
 
-.header {
-  width: 100%;
-  height: 8vh;
-  color: white;
-  font-size: 25px;
-  padding-left: 20px;
-  padding-top: 10px;
-  padding-bottom: 10px;
-}
-
-
-.info-box {
+.shelf-menu a {
   display: flex;
-  flex-direction: row;
-  position: relative;
-  width: 100%;
-  height: 204px;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 23px;
   color: #fff;
-  background-color: #040404;
-  border-radius: 15px;
-  padding: 10px;
-  margin: 0px 0px 0px;
-  margin-bottom: 25px;
+  font-weight: 400;
+  text-decoration: none;
+}
+
+.shelf-menu a:hover {
+  background: var(--magenta-dark);
+}
+
+.shelf-menu a[aria-current] {
+  background: var(--mint);
+  color: #000;
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 28px 24px;
+  min-height: 147px;
+}
+
+.shelf-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: #000;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-
-.img-infobox {
-  position: relative;
-  z-index: 999;
-  height: 190px;
-  width: 190px;
+.shelf-item .cover {
+  width: 104px;
+  height: 147px;
+  border-radius: 16px;
 }
 
-.text-infobox {
-  position: relative;
-  width: 60%;
-  height: 184px;
-  left: 5vw;
-  font-size: 12px;
+.shelf-item-text {
+  min-width: 0;
 }
 
-.EpisodeNumber-infobox h1 {
-  position: relative;
-  text-align: center;
-  padding-top: vh;
-  margin: 0px;
-
-  width: 40vw;
-  height: 10vh;
-  font-size: 56px;
+.shelf-item-title {
+  display: block;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
-.EpisodeNumber-infobox h1 {
-  padding-right: 3vw;
-  text-align: end;
-  
-  margin: 0px;
-  top: 4vh;
+.shelf-item:hover .shelf-item-title {
+  color: var(--magenta-dark);
+}
 
-  font-size: 84px;
+.shelf-item-note {
+  color: var(--grey);
+  font-size: 16px;
 }

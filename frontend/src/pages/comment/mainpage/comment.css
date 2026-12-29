@@ -1,46 +1,55 @@
-.bg-color{
-    background: linear-gradient(166deg, #D4ADFC 0%, #5C469C 82.55%, #181818 143.46%);
-    background-attachment: fixed;
-    min-height: 100vh;
-
+.comment-back {
+  color: #fff;
+  font-weight: 400;
+  text-underline-offset: 5px;
 }
 
-.card-color{
-    background-color: #f2e9f5;
-    width: 100%;
-    
+.comment-back:hover {
+  color: var(--mint);
 }
 
-
-
-.comment-border{
-    background-color: aqua;
-    height: 10px;
-    width: 10px;
+.comment-empty {
+  margin-top: 28px;
 }
 
-.submit-style{
-    left: -30px;
-    background: #5C469C;
-    height: 50px;
-    width: 150px;
-    justify-content: "center";
-    margin-top: "10px";
+.comments {
+  display: grid;
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.content-style{
-    justify-content: "center";
-    padding: 100px 300px;
+.comments li {
+  padding: 18px 26px;
+  border-radius: 30px;
+  background: #fff;
 }
 
-.textarea-style{
-    
-    left: -30px;
-    height: 100;
-    width: 100%;
-    resize: none;
+.comments h2 {
+  color: var(--magenta-dark);
+  font-size: 18px;
+  font-weight: 500;
 }
 
-.ant-message {
-    color: black; 
-  }
+.comments p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.comment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+
+.comment-head time {
+  color: var(--grey);
+  font-size: 15px;
+}
+
+.comment-head .btn {
+  min-height: 44px;
+  margin-left: auto;
+}

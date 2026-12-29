@@ -1,167 +1,150 @@
-import React, { useState, useEffect } from 'react';
-import { Layout, Input, Button, Divider, Card, Form, message } from 'antd';
+import { useState, useEffect, useCallback } from "react";
+import { Input, Form } from "antd";
+import dayjs from "dayjs";
+import { Link } from "react-router";
 import "./comment.css";
+import PageShell from "../../component/PageShell";
+import { useCurrentMember } from "../../../hooks/useCurrentMember";
+import { useStatusMessage } from "../../../hooks/useStatusMessage";
+import { Comment, MemberSummary } from "../../../interfaces/models";
+import { CommentPayload } from "../../../interfaces/payloads";
+import {
+  createComment,
+  deleteComment,
+  getCommentsByEpisode,
+} from "../../../services/https/comments";
+import { getMembers } from "../../../services/https/members";
+import { confirmDialog } from "../../../utils/dialogs";
+import { errorText } from "../../../utils/errorText";
+import { getSelectedEpisodeId } from "../../../utils/session";
 
-import { GetUsersByUsernameAPI, } from '../../../services/https';
-import { CreateComment,GetComment,GetUsernameByMemberID } from '../../../services/https/Comment/comment';
-import { CommentInterface } from '../../../interfaces/IComment';
-import Cookies from 'js-cookie';
-
-
-
-const { Header, Content } = Layout;
 const { TextArea } = Input;
-
-interface UsersInterface {
-  ID?: number;
-  Username?: string;
-  Password?:	string;
-	Email?:	string;
-  Coins?: Number;
-}
-
-
-
-
 
 function CommentPage() {
   const [form] = Form.useForm();
-  const [messageApi, contextHolder] = message.useMessage();
-  const [member, setMember] = useState<UsersInterface | undefined>(undefined);
-  const [comment_username, setUsername] = useState('');
-  const id = Cookies.get('ID_ep');
-  console.log(id)
- 
-  useEffect(() => {
-    const script = document.createElement('script');
-    script.src = '../styles/header';
-    script.async = true;
-    console.log(username)
-    GetUsersByUsername();
+  const { contextHolder, showSuccess, showError } = useStatusMessage();
+  const member = useCurrentMember();
+  const [comments, setComments] = useState<Comment[]>();
+  const [members, setMembers] = useState<MemberSummary[]>([]);
+  const episodeId = getSelectedEpisodeId();
 
-  }, []);
+  const loadComments = useCallback(async () => {
+    const result = await getCommentsByEpisode(episodeId);
+    if (result) {
+      setComments(result);
+    }
+  }, [episodeId]);
 
   useEffect(() => {
-    if (member?.ID) {
-      Get_Comments(id);
-      Get_Username(member.ID);
-
-      console.log(Mention);
+    if (!member?.ID) {
+      return;
     }
-  }, [member]);
+    const loadMembers = async () => {
+      const result = await getMembers();
+      if (result) {
+        setMembers(result);
+      }
+    };
+    loadComments();
+    loadMembers();
+  }, [member?.ID, loadComments]);
 
-  
-  const username = Cookies.get('username');
-  
+  const getUsernameOf = (memberId: number | null) =>
+    members.find((user) => user.ID === memberId)?.Username;
 
- 
-  const GetUsersByUsername = async () => {
-    let res = await GetUsersByUsernameAPI(username);
-    if (res) {
-      console.log(res)
-      setMember(res);
-      console.log(member);
-    }
-  };
-
-  const [Mention, setComments] = useState<CommentInterface[]>([]);
-
-  const Get_Comments = async (ID: string| undefined) => {
-    let res = await GetComment(ID);
-    if (res) {
-      console.log(res)
-      setComments(res)
-    }
-  };
-
-  const [name, setUsernames] = useState<UsersInterface[]>([]);
-  const Get_Username = async (ID: number | undefined): Promise<void> => {
-    let res = await GetUsernameByMemberID(ID);
-    if (res) {
-      console.log(res);
-      setUsernames(res);
-    }
-  };
-  
- 
-  // const comment_username = await Get_Username(MemberID);
-
-
-  const onFinish = async (values: CommentInterface) => {
-    let res = await CreateComment(member?.ID,id,values);
-    if (res.status) {
-      messageApi.open({
-        type: "success",
-        content: "บันทึกข้อมูลสำเร็จ",
-      });
-      setTimeout(function () {
-        window.location.reload();
-      }, 500);
+  const onFinish = async (values: CommentPayload) => {
+    const result = await createComment(member?.ID, episodeId, values);
+    if (result.status) {
+      showSuccess("คอมเมนต์ของคุณถูกเผยแพร่เรียบร้อยแล้ว");
+      form.resetFields();
+      loadComments();
     } else {
-      messageApi.open({
-        type: "error",
-        content: "บันทึกข้อมูลไม่สำเร็จ",
-      });
+      showError(errorText(result.message, "โพสต์ไม่สำเร็จ ลองใหม่อีกครั้ง"));
     }
-    message.success('คอมเมนต์ของคุณถูกเผยแพร่เรียบร้อยแล้ว');
-    form.resetFields();
   };
 
+  const remove = async (comment: Comment) => {
+    const confirmed = await confirmDialog(
+      "ลบคอมเมนต์นี้?",
+      "กู้คืนไม่ได้",
+      "ลบคอมเมนต์",
+    );
+    if (!confirmed) {
+      return;
+    }
+    const result = await deleteComment(comment.ID);
+    if (result.status) {
+      loadComments();
+    } else {
+      showError(errorText(result.message, "ลบไม่สำเร็จ ลองใหม่อีกครั้ง"));
+    }
+  };
 
   return (
-    <Layout className="bg-color">
-
-      <Content >
-        <div>
-          <div className='content-style'>
-            <Form
-              form={form}
-              onFinish={onFinish}
-            >
-              <Form.Item
-                name="Message"
-              >
-                <TextArea
-                  className='textarea-style'
-                  showCount maxLength={500}
-                  placeholder="Input allowed up to 500 characters"
-                />
-              </Form.Item>
-              <Form.Item>
-                <Button className='submit-style'
-                  type="primary"
-                  htmlType='submit'
-                >Post
-                </Button>
-              </Form.Item>
-            </Form>
-            <div>
-              <div>
-                <Divider orientation="left">
-                  <p>Comment</p>
-                </Divider>
-              </div>
-              <div>
-                {Mention.map((m) => (
-                  <div>
-                    <Card className='card-color'>
-                      <h4 style={{ color: "#6844F8" }}>{name.find(user => user.ID === m.MemberID)?.Username}</h4>
-                      <div>{m.Message}</div>
-                    </Card>
-                    <Divider></Divider>
-                  </div>
-                ))}
-              </div>
+    <PageShell
+      hero={
+        <>
+          <Link to="/Home/cartoon/episodes" className="comment-back">
+            กลับไปอ่านตอนนี้
+          </Link>
+          <h1 className="page-title">คอมเมนต์</h1>
+        </>
+      }
+    >
+      {contextHolder}
+      <section className="panel">
+        <Form
+          form={form}
+          layout="vertical"
+          requiredMark={false}
+          onFinish={onFinish}
+        >
+          <Form.Item
+            name="Message"
+            label="คิดยังไงกับตอนนี้"
+            rules={[
+              {
+                required: true,
+                whitespace: true,
+                message: "พิมพ์ข้อความก่อนโพสต์",
+              },
+            ]}
+          >
+            <TextArea rows={4} showCount maxLength={500} />
+          </Form.Item>
+          <button type="submit" className="btn">
+            โพสต์คอมเมนต์
+          </button>
+        </Form>
+      </section>
+      {comments?.length === 0 && (
+        <p className="comment-empty">
+          ยังไม่มีคอมเมนต์ เริ่มคุยเป็นคนแรกได้เลย
+        </p>
+      )}
+      <ul className="comments">
+        {comments?.map((comment) => (
+          <li key={comment.ID}>
+            <div className="comment-head">
+              <h2>{getUsernameOf(comment.MemberID)}</h2>
+              <time dateTime={comment.Datetime}>
+                {dayjs(comment.Datetime).format("DD/MM/YYYY HH:mm")}
+              </time>
+              {(member?.IsAdmin || member?.ID === comment.MemberID) && (
+                <button
+                  type="button"
+                  className="btn btn--text"
+                  onClick={() => remove(comment)}
+                >
+                  ลบ
+                </button>
+              )}
             </div>
-          </div>
-
-
-        </div>
-
-
-      </Content>
-    </Layout>
-
+            <p>{comment.Message}</p>
+          </li>
+        ))}
+      </ul>
+    </PageShell>
   );
 }
 

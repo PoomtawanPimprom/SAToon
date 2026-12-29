@@ -1,344 +1,187 @@
-import React, { useState, useEffect } from "react";
-import Cookies from "js-cookie";
-import { Layout } from "antd";
-import Swal from "sweetalert2";
-import "./style/LikeButton.css";
-//css
-import "./style/style.css";
-import "./style/followButton.css";
-
-//component
-import Topmenu from "../component/topmenu";
+import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router";
 import "./style/style.css";
 
-import {useNavigate} from "react-router-dom";
-
-//https request
+import PageShell from "../component/PageShell";
+import EpisodeListItem from "./component/EpisodeListItem";
+import { useCurrentMember } from "../../hooks/useCurrentMember";
+import { useGenres } from "../../hooks/useGenres";
+import { Cartoon, ListedEpisode, ReadCartoon } from "../../interfaces/models";
 import {
-  GetCartoonByID_API,
-  GetEpisodesByID_API,
-  GetUsersByUsernameAPI,
+  checkFollow,
+  createFollow,
+  deleteFollow,
+  getReadingHistory,
+} from "../../services/https/bookshelf";
+import { getCartoonById } from "../../services/https/cartoons";
+import { buyEpisode, getEpisodesByCartoon } from "../../services/https/episodes";
+import {
+  checkRating,
+  createRating,
+  deleteRating,
+} from "../../services/https/ratings";
+import { showPaymentError, showPaymentSuccess } from "../../utils/dialogs";
+import { errorText } from "../../utils/errorText";
+import {
+  getSelectedCartoonId,
+  setSelectedEpisodeId,
+} from "../../utils/session";
 
-  //payment
-  getPayment,
-  UpdatePaymentEp,
-} from "../../services/https";
-
-import { 
-  //bookshelf/follow
-  CreateFollow,
-  DeleteFollow,
-  CheckCartoonFollowByID 
-} from "../../services/https/Bookshelf/bookshelf_follow";
-
-import { 
-  //bookshelf/history
-  CreateHistory 
-} from "../../services/https/Bookshelf/bookshelf_history";
-//ratting
-import { CreateRating,DeleteRating,CheckCartoonRatingByID } from "../../services/https/Cartoon/rating";
-
-//interface
-import { UsersInterface } from "../../interfaces/IUser";
-import { FollowInterface } from "../../interfaces/IFollow";
-import { SeriesInterface } from "../../interfaces/ISeries";
-
-const { Header, Content } = Layout;
-
-interface Toon {
-  ID: number ;
-  Epnumber: number;
-  Thumbnail: string;
-  Title: string;
-  Price: string;
-  Datetime: string;
-}
-
-interface Toons {
-  Title: string;
-  Summary: string;
-  Horizontal_Thumbnail: string;
-}
-
-function Cartoon() {
-  const [title, setTitle] = useState<Toons>();
-  const [products, setProducts] = useState<Toon[]>([]);
-  const [member, setMember] = useState<UsersInterface | undefined>(undefined);
-  // const [cartoon,setCartoon]=useState<SeriesInterface[]>([]);
-
-  useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "../styles/header";
-    script.async = true;
-    GetCartoonByID();
-    GetEpisodesByID(id);
-    GetUsersByUsername();
-  }, []);
-
-  useEffect(() => { 
-    console.log(cartoon)
-    console.log(title)}, [title]);
-
+function CartoonPage() {
   const navigate = useNavigate();
-  const id = Cookies.get("ID");
-  const username = Cookies.get("username");
-
-  const GetCartoonByID = async () => {
-    let res = await GetCartoonByID_API(id);
-    if (res) {
-      setCartoon(res);
-      setCartoonLIKE(res); 
-      setTitle(res);
-    }
-  };
-
-  const GetEpisodesByID = async (ID: string | undefined) => {
-    let res = await GetEpisodesByID_API(ID);
-    if (res) {
-      setProducts(res);
-    }
-  };
-
-  const GetUsersByUsername = async () => {
-    let res = await GetUsersByUsernameAPI(username);
-    if (res) {
-      setMember(res);
-    }
-  };
-
-  const onChange = (checked: boolean) => {
-    console.log(`switch to ${checked}`);
-  };
-  const [isBoughtMap, setIsBoughtMap] = useState<{ [key: number]: boolean }>({});
+  // Changes with every navigation, also from a notification on this page.
+  const { key } = useLocation();
+  const member = useCurrentMember();
+  const memberId = member?.ID;
+  const genreOf = useGenres();
+  const [cartoon, setCartoon] = useState<Cartoon>();
+  const [episodes, setEpisodes] = useState<ListedEpisode[]>();
+  const [lastRead, setLastRead] = useState<ReadCartoon>();
+  const [isFollowed, setIsFollowed] = useState(false);
+  const [isLiked, setIsLiked] = useState(false);
 
   useEffect(() => {
-    products.forEach((p) => {
-      if (!isBoughtMap.hasOwnProperty(p.ID)) { // เพิ่ม ID_E ใหม่เข้าไปเฉพาะถ้ายังไม่มีใน isBoughtMap
-        setIsBoughtMap((prevIsBoughtMap) => {
-          return {
-            ...prevIsBoughtMap,
-            [p.ID]: false, // สามารถกำหนดค่าเริ่มต้นตามต้องการ
-          };
-        });
-        checkBought(p.ID, member?.ID);
-      }
-    });
-    CheckCartoonFollowByID(member?.ID, cartoon?.ID).then((isFollowed) => {
-    setFollow(isFollowed);
-    });
-    CheckCartoonRatingByID(member?.ID, cartoon?.ID).then((LIKED) => {
-      setLIKE(LIKED);
-      });
-  }, [products, isBoughtMap, member?.ID]);
-
-  //status
-  const checkBought = async (ID_E: number | undefined, member_ID: Number | undefined): Promise<React.ReactNode> => {
-    let res = await getPayment(ID_E, member_ID);
-    setIsBoughtMap((prevIsBoughtMap) => {
-      const updatedIsBoughtMap = { ...prevIsBoughtMap };
-      if (ID_E !== undefined) {
-        updatedIsBoughtMap[ID_E] = res.status;
-      } else {
-        console.warn("ID_E is undefined. Skipping update.");
-      }
-      return updatedIsBoughtMap;
-    });
-    return null;
-  };
-
-
-  //buyep
-  const handleClick = (p: Toon) => {
-    Swal.fire({
-      title: "คุณต้องการชำระเหรียญ?",
-      text: `คุณต้องการจ่ายชำระเหรียญจำนวน  ${p.Price} Coin`,
-      icon: "info",
-      showCancelButton: true,
-      confirmButtonColor: "#3085d6",
-      cancelButtonColor: "#d33",
-      confirmButtonText: "Confirm",
-    }).then((result) => {
-      if (result.isConfirmed) {
-        console.log(member?.ID);
-        console.log(p.ID);
-        UpdatePaymentEp(p.ID, member?.ID);
-        Swal.fire("ชำระสำเร็จ!", `คุณได้รับ coin จำนวน ${p.Price}`, "success");
-        setTimeout(() => window.location.reload(), 800);
-      }
-    });
-  };
-
-  //Part.followButton
-  const [follow, setFollow] = useState(false);
-  const [cartoon, setCartoon] = useState<Toon>();
-  
-  const handleFollowButtonClick = () => {
-    setFollow(!follow);
-    
-    if (follow) {
-      console.log(follow);
-      DeleteFollow(member?.ID, cartoon?.ID);
-    } else {
-      console.log(follow);
-      console.log(member?.ID);
-      console.log("cartoon:",cartoon);
-      CreateFollow(member?.ID, cartoon?.ID);
+    let isCurrent = true;
+    const cartoonId = getSelectedCartoonId();
+    getCartoonById(cartoonId).then(
+      (result) => isCurrent && setCartoon(result || undefined),
+    );
+    getEpisodesByCartoon(cartoonId).then(
+      (result) => isCurrent && setEpisodes(result || []),
+    );
+    return () => {
+      isCurrent = false;
     };
+  }, [key]);
+
+  const cartoonId = cartoon?.ID;
+  useEffect(() => {
+    if (!memberId || !cartoonId) {
+      return;
+    }
+    let isCurrent = true;
+    checkFollow(memberId, cartoonId).then(
+      (follow) => isCurrent && setIsFollowed(Boolean(follow)),
+    );
+    checkRating(memberId, cartoonId).then(
+      (rating) => isCurrent && setIsLiked(Boolean(rating)),
+    );
+    getReadingHistory(memberId).then(
+      (history) =>
+        isCurrent &&
+        setLastRead((history || []).find(({ ID }) => ID === cartoonId)),
+    );
+    return () => {
+      isCurrent = false;
+    };
+  }, [memberId, cartoonId]);
+
+  const handleBuy = async (episode: ListedEpisode) => {
+    const result = await buyEpisode(episode.ID, memberId);
+    if (result.status) {
+      showPaymentSuccess(`คุณใช้ ${episode.Price} เหรียญ`);
+    } else {
+      showPaymentError(errorText(result.message, "ลองใหม่อีกครั้ง"));
+    }
   };
-  const onClick = (ID: Number , MemberID:Number| undefined , cartoonID:number| undefined) => {
-    CreateHistory(MemberID,cartoonID);
-    const idEpValues = `${ID}`;
-    Cookies.set("ID_ep", idEpValues, { expires: 7 }); //setCookie(name, value, {วันหมดอายุ})
-    const id = Cookies.get("ID_ep");
-    console.log(id);
+
+  const openEpisode = (episodeId: number) => {
+    setSelectedEpisodeId(episodeId);
     navigate("/Home/cartoon/episodes");
   };
 
-
-  //Part.raingButton
-  const [LIKE, setLIKE] = useState(false);
-  const [cartoonLIKE, setCartoonLIKE] = useState<Toon>();
-  const [LIKED, setLIKED] = useState<{ [key: number]: boolean }>({});
-  const handleLikeClick = () => {
-    setLIKE(!LIKE);
-    
-    if (LIKE) {
-      console.log(LIKE);
-      DeleteRating(member?.ID, cartoonLIKE?.ID);
+  const toggleFollow = () => {
+    setIsFollowed(!isFollowed);
+    if (isFollowed) {
+      deleteFollow(memberId, cartoonId);
     } else {
-      console.log(LIKE);
-      console.log(member?.ID);
-      console.log(cartoonLIKE?.ID);
-      CreateRating(member?.ID, cartoonLIKE?.ID);
-    };
+      createFollow(memberId, cartoonId);
+    }
   };
 
+  const toggleLike = () => {
+    setIsLiked(!isLiked);
+    if (isLiked) {
+      deleteRating(memberId, cartoonId);
+    } else {
+      createRating(memberId, cartoonId);
+    }
+  };
+
+  const hero = cartoon && (
+    <div className="cartoon-hero">
+      <img
+        className="cover"
+        src={cartoon.Square_Thumbnail}
+        alt={`ปก ${cartoon.Title}`}
+      />
+      <div className="cartoon-info">
+        <h1 className="cartoon-title">{cartoon.Title}</h1>
+        <p className="cartoon-genre">{genreOf(cartoon)}</p>
+        <p className="cartoon-summary">{cartoon.Summary}</p>
+        <div className="cartoon-actions">
+          {lastRead?.EpisodeID && (
+            <button
+              type="button"
+              className="btn btn--black"
+              onClick={() => openEpisode(lastRead.EpisodeID as number)}
+            >
+              อ่านต่อ ตอนที่ {lastRead.Epnumber}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn"
+            aria-pressed={isFollowed}
+            onClick={toggleFollow}
+          >
+            {isFollowed ? "กำลังติดตาม" : "ติดตาม"}
+          </button>
+          <button
+            type="button"
+            className="btn btn--white"
+            aria-pressed={isLiked}
+            onClick={toggleLike}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 20.5 4.2 12.7a5 5 0 0 1 7.1-7.1l.7.8.7-.8a5 5 0 0 1 7.1 7.1z"
+                fill={isLiked ? "currentColor" : "none"}
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {isLiked ? "ถูกใจแล้ว" : "ถูกใจ"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
-    <>
-      <Layout>
-        <Header
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            padding: "0px 0px",
-            color: "white",
-            backgroundColor: "white",
-            height: "84px",
-          }}
-        >
-          <Topmenu />
-        </Header>
-        <Content
-          style={{ padding: "10px 10px 10px 10px", height: "100%" }}
-          className="dashboardbackgroud"
-        >
-          <div className="dashboardbackgroud">
-            <div className="all">
-              <div className="top">
-
-                <div className="imageshowInCartoon">
-                    <img
-                      className="imageshowimage"
-                      src={title?.Horizontal_Thumbnail}
-                      alt="search--v1"
-                    />
-                </div>
-
-              </div><div className="below">
-                <div className="infobox">
-                  <div className="info">
-
-                    <h1 className="toonname">{title?.Title}</h1><br></br><div className="detailinfo">
-                      <br></br>
-                      <p>
-                        {title?.Summary}
-                      </p>
-                    </div>
-
-                    <div className="showlike"></div>
-                    <div className="blankspace"></div>
-                    <div className="followNlikeButton">
-                    {/* Button_Follow-Start */}
-                    
-                    <div>
-                      {/* Apply the "liked" class when the button is liked */}
-                      <div
-                        onClick={handleFollowButtonClick}
-                        className={follow ? "Followed" : "Follow"}
-                      >
-                        {follow ? "✔️  Followed" : "➕ Follow"}
-                      </div>
-                    </div>
-                    {/* Button_Follow-End */}
-
-                    <div className="likebutton">
-                      <div
-                        onClick={handleLikeClick}
-                        className={LIKE ? "liked" : "LIKE"}
-                      >
-                        {LIKE ? "💖 LIKED" : "🤍 LIKE"}
-                      </div>
-                    </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="eplist">
-                  <div className="blankspaceep"></div>
-                  <div className="listzone">
-                    {products.map((p) => (
-                      <div className="list" key={p.ID}>
-                        <div className="listbox">
-                          <div className="imgEP">
-                            <img className="imgForEP" src={p.Thumbnail} />
-                          </div>
-                          <div className="EPinfoCartoon">
-                            <div className="EPNumber">
-                              <p className="NumberEPInCartoon">
-                                EP.{p.Epnumber}
-                              </p>
-                            </div>
-                            <div className="blankSpaceInEPCartoon1"></div>
-                            <div className="toonnameAndDate">
-                              <p className="toonnameInCatoon">{p.Title}</p>
-                              <p className="DateInCartoon"> {p.Datetime}</p>
-                            </div>
-                            <div className="blankSpaceInEPCartoon2"></div>
-
-                            <div className="priceInCartoon">
-                              {isBoughtMap[p.ID] ? (
-                                <div>
-                                  <div
-                                    style={{ color: "white" }}
-                                    onClick={() => onClick(p.ID,member?.ID,cartoon?.ID)}
-                                  >
-                                    สินค้าถูกซื้อแล้ว!
-                                  </div>
-                                </div>
-                              ) : (
-                                <div
-                                  className="boxforprice"
-                                  onClick={() => handleClick(p)}
-                                >
-                                  <div className="boxprice">
-                                    <p className="EPPrice">{p.Price} 🪙</p>
-                                  </div>
-                                  <div className="blankpriceForBackIn"></div>
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Content>
-      </Layout >
-    </>
+    <PageShell hero={hero}>
+      <section className="panel">
+        <h2 className="section-title cartoon-episodes-title">ตอนทั้งหมด</h2>
+        <p className="cartoon-hint">
+          ตาเปิดคือตอนที่อ่านได้แล้ว ตาปิดคือตอนที่ต้องใช้เหรียญซื้อก่อน
+        </p>
+        <ul className="episodes">
+          {episodes?.length === 0 && <li>เรื่องนี้ยังไม่มีตอน</li>}
+          {episodes?.map((episode) => (
+            <EpisodeListItem
+              key={episode.ID}
+              episode={episode}
+              isBought={episode.CanRead}
+              coins={member?.Coins}
+              onOpen={() => openEpisode(episode.ID)}
+              onBuy={() => handleBuy(episode)}
+            />
+          ))}
+        </ul>
+      </section>
+    </PageShell>
   );
 }
-export default Cartoon;
+
+export default CartoonPage;

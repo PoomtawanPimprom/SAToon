@@ -1,53 +1,28 @@
-import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import "../style/bookshelf.css";
-const page = localStorage.getItem("page");
-const setCurrentPage = (val: string) => {
-  localStorage.setItem("page", val);
-};
+import { Link, useLocation } from "react-router";
+
+const SHELVES = [
+  { label: "การ์ตูนที่ติดตาม", path: "/Bookshelf/Followed" },
+  { label: "ประวัติการอ่าน", path: "/Bookshelf/History" },
+  { label: "ซื้อแล้ว", path: "/Bookshelf/Bought" },
+];
+
 function Menubookshelf() {
+  const { pathname } = useLocation();
+  // "/Bookshelf" alone shows the followed cartoons.
+  const current = SHELVES.find(({ path }) => path === pathname) ?? SHELVES[0];
+
   return (
-    <div
-      className="menubar-bookshelf"
-      style={{ justifyContent: "center", alignContent: "center" }}
-    >
-      <Link to="/Bookshelf/Followed">
-        <span
-          style={{
-            paddingRight: "15vw",
-            paddingLeft: "0vw",
-            color: "white",
-            fontSize: "18px",
-          }}
+    <nav className="shelf-menu" aria-label="ชั้นหนังสือ">
+      {SHELVES.map(({ label, path }) => (
+        <Link
+          key={path}
+          to={path}
+          aria-current={path === current.path ? "page" : undefined}
         >
-          การ์ตูนที่ติดตาม
-        </span>
-      </Link>
-      <Link to="/Bookshelf/History">
-        <span
-          style={{
-            paddingRight: "7vw",
-            paddingLeft: "7vw",
-            color: "white",
-            fontSize: "18px",
-          }}
-        >
-          ประวัติการอ่าน
-        </span>
-      </Link>
-      <Link to="/Bookshelf/Bought">
-        <span
-          style={{
-            paddingRight: "0vw",
-            paddingLeft: "15vw",
-            color: "white",
-            fontSize: "18px",
-          }}
-        >
-          ซื้อแล้ว
-        </span>
-      </Link>
-    </div>
+          {label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 export default Menubookshelf;

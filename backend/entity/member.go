@@ -1,13 +1,20 @@
 package entity
 
-import "gorm.io/gorm"
+import (
+	"time"
+
+	"gorm.io/gorm"
+)
 
 type Member struct {
 	gorm.Model
 	Username string `gorm:"uniqueIndex"`
-	Password string
+	// Password is a bcrypt hash and is never part of a request or a response.
+	Password string `json:"-"`
 	Email    string `gorm:"uniqueIndex"`
 	Coins    int
+	// NotificationsSeenAt is when the member last opened the notifications.
+	NotificationsSeenAt *time.Time `json:"-"`
 
 	PaymentCoins    []PaymentCoin    `gorm:"foreignKey:MemberID"`
 	PaymentEpisodes []PaymentEpisode `gorm:"foreignKey:MemberID"`

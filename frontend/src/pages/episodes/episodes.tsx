@@ -1,121 +1,126 @@
-import React, { useState, useEffect } from 'react'
-import { Layout } from "antd";
-import Swal from 'sweetalert2';
-import Topmenu from "../component/topmenu";
-import './style/episodes.css'
-import { useNavigate } from "react-router-dom";
-import Cookies from 'js-cookie';
-import { GetCartoonByID_API, GetEpisodesByID_API, GetUsersByUsernameAPI, getPayment ,UpdatePaymentEp, GetChapterByID_API} from '../../services/https';
-import { UsersInterface } from '../../interfaces/IUser';
-//import Menubookshelf from "./component/menubookshelf";
-const { Header, Content } = Layout;
-interface Toon {
-    ID: number;
-    Epnumber: number;
-    Thumbnail: string;
-    Title: string;
-    Price: string;
-    Datetime: string;
-    Pictures: string;
-}
-function Episodes() {
+import { useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
+import PageShell from "../component/PageShell";
+import "./style/episodes.css";
+import { useCurrentMember } from "../../hooks/useCurrentMember";
+import { Episode, ListedEpisode } from "../../interfaces/models";
+import { createHistory } from "../../services/https/bookshelf";
+import {
+  getEpisodeById,
+  getEpisodesByCartoon,
+} from "../../services/https/episodes";
+import {
+  getSelectedEpisodeId,
+  setSelectedCartoonId,
+  setSelectedEpisodeId,
+} from "../../utils/session";
+import { splitPictures } from "../../utils/splitPictures";
 
-    const [products, setProducts] = useState<Toon[]>([]);
+function EpisodePage() {
+  const navigate = useNavigate();
+  // Changes with every navigation, also from one episode to the next.
+  const { key } = useLocation();
+  const memberId = useCurrentMember()?.ID;
+  const [episode, setEpisode] = useState<Episode>();
+  const [siblings, setSiblings] = useState<ListedEpisode[]>([]);
 
-
-    const navigate = useNavigate();
-    
-
-
-    useEffect(() => {
-        const script = document.createElement('script');
-        script.src = '../styles/header';
-        script.async = true;
-        GetChapterByID(id);
-       
-
-    }, []);
-
-    const id = Cookies.get('ID_ep');
-    console.log(id)
-
-
-
-
-
-    const GetChapterByID = async (ID: string | undefined) => {
-        try {
-            let res = await GetChapterByID_API(ID);
-            console.log(res);
-            setProducts(res);
-        } catch (error) {
-            console.error('Error fetching chapter by ID:', error);
-        }
+  useEffect(() => {
+    let isCurrent = true;
+    const loadEpisode = async () => {
+      // The API returns the single episode wrapped in a list.
+      const result = await getEpisodeById(getSelectedEpisodeId());
+      if (!isCurrent) {
+        return;
+      }
+      if (!result || result.length === 0) {
+        // Most likely an episode that was not bought.
+        navigate("/Home/cartoon");
+        return;
+      }
+      setEpisode(result[0]);
+      window.scrollTo(0, 0);
+      // The bookshelf opens episodes without selecting their cartoon.
+      setSelectedCartoonId(result[0].CartoonID ?? undefined);
+      const list = await getEpisodesByCartoon(result[0].CartoonID);
+      if (isCurrent) {
+        setSiblings(list || []);
+      }
     };
+    loadEpisode();
+    return () => {
+      isCurrent = false;
+    };
+  }, [key, navigate]);
 
+  useEffect(() => {
+    if (memberId && episode) {
+      createHistory(memberId, episode.ID);
+    }
+  }, [memberId, episode]);
 
+  const index = siblings.findIndex(({ ID }) => ID === episode?.ID);
+  const previous = index > 0 ? siblings[index - 1] : undefined;
+  const next = index >= 0 ? siblings[index + 1] : undefined;
 
+  const renderLink = (
+    target: ListedEpisode | undefined,
+    label: string,
+    className: string,
+  ) =>
+    target &&
+    (target.CanRead ? (
+      <Link
+        to="/Home/cartoon/episodes"
+        className={className}
+        onClick={() => setSelectedEpisodeId(target.ID)}
+      >
+        {label}
+      </Link>
+    ) : (
+      <Link to="/Home/cartoon" className={className}>
+        ซื้อตอนที่ {target.Epnumber}
+      </Link>
+    ));
 
-
-
-    return(
+  return (
+    <PageShell
+      hero={
+        episode && (
+          <>
+            <p className="reader-number">ตอนที่ {episode.Epnumber}</p>
+            <h1 className="page-title">{episode.Title}</h1>
+          </>
+        )
+      }
+    >
+      {episode && (
         <>
-       <Layout>
-        <Header
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            padding: "0px 0px",
-            color: "white",
-            height:"84px",
-            backgroundColor: "white",
-          }}
-        >
-          <Topmenu />
-        </Header>
-
-
-        {products.map((p) => (
-
-        <div className="bd1">
-            <div className="toon"> <img  src={p.Pictures} /></div>
-        </div>
-
-        ))}
-
-        <div className="movingpage">
-            <div className="sub1movingpage">
-                <a href="http://youtube.com" style={{textDecoration:'none'}}>
-                    <div className="prevbt">
-                        <h1 className="prev"> {'<'}</h1>
-                    </div>
-                </a>
-                <div className="padinpage">
-
-                    <div className="pages">
-                        <div className="nump">
-                            <h2 className="n">1666</h2>
-                        </div>
-                        <div className="jumpbox">
-                            <div className="jump">
-                                <span className="jumpto" onClick={() => navigate("/Home/cartoon/episodes/comment")}>jump to...</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <a href="http://youtube.com" style={{textDecoration:'none'}}>
-                    <div className="nextbt">
-                        <h1 className="next"> {'>'} </h1>
-                    </div>
-                </a>
-            </div>
-        </div>
-
-
-     
-        
-        </Layout>
+          <div className="reader">
+            {splitPictures(episode.Pictures).map((picture, page) => (
+              <img
+                key={page}
+                src={picture}
+                alt={`${episode.Title} หน้า ${page + 1}`}
+              />
+            ))}
+          </div>
+          <nav className="reader-menu" aria-label="อ่านจบแล้วไปที่">
+            {renderLink(previous, "ตอนก่อนหน้า", "btn btn--white")}
+            {renderLink(next, "ตอนถัดไป", "btn")}
+            <Link
+              to="/Home/cartoon/episodes/comment"
+              className="btn btn--black"
+            >
+              อ่านคอมเมนต์
+            </Link>
+            <Link to="/Home/cartoon" className="btn btn--text">
+              กลับไปหน้าเรื่อง
+            </Link>
+          </nav>
         </>
-    )
+      )}
+    </PageShell>
+  );
 }
-export default Episodes
+
+export default EpisodePage;
