@@ -1,0 +1,5 @@
+# The database holds the data of members.
+*.db
+*.db-journal
+*.db-shm
+*.db-wal

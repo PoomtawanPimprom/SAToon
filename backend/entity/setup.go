@@ -60,9 +60,11 @@ func SetupDatabase() {
 		panic("failed to hash the stored passwords: " + err.Error())
 	}
 
-	db = database
+	if err := seed(database); err != nil {
+		panic("failed to add the genres and packages: " + err.Error())
+	}
 
-	
+	db = database
 }
 
 // hashPlainTextPasswords replaces the passwords that older versions stored as
