@@ -300,6 +300,27 @@ func TestCommentsAreDeletedByTheirWriterOrAnAdmin(t *testing.T) {
 	}
 }
 
+func TestAuthorsHaveAPage(t *testing.T) {
+	author, reader, visitor := newMember(t, "author", 7), newMember(t, "reader", 0), entity.Member{}
+	first, second := newCartoon(t, author, "1"), newCartoon(t, author, "2")
+
+	page := ok(t, visitor, "GET", fmt.Sprintf("/authors/%d", author.ID), nil)
+	list := field(page, "Cartoons").([]any)
+	if field(page, "Username") != author.Username || len(list) != 2 || idOf(list[0]) != second || idOf(list[1]) != first {
+		t.Errorf("got %v", page)
+	}
+	for _, private := range []string{"Email", "Coins"} {
+		if _, found := page.(map[string]any)[private]; found {
+			t.Errorf("the page tells the %s of the author", private)
+		}
+	}
+	if got := field(ok(t, visitor, "GET", fmt.Sprintf("/cartoon/%d", first), nil), "Author"); got != author.Username {
+		t.Errorf("the author of the cartoon is %v", got)
+	}
+	// Members who published nothing stay unknown.
+	refuse(t, 404, visitor, "GET", fmt.Sprintf("/authors/%d", reader.ID), nil)
+}
+
 func TestVisitorsReadWhatIsFree(t *testing.T) {
 	author, visitor := newMember(t, "author", 0), entity.Member{}
 	cartoon := newCartoon(t, author, "")

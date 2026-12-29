@@ -4,10 +4,11 @@ import PageShell from "../component/PageShell";
 import "./styles/publish.css";
 import { useMemberItems } from "../../hooks/useMemberItems";
 import { getCartoonsByMember } from "../../services/https/cartoons";
-import { newEpisodePath } from "../../utils/paths";
+import { authorPath, newEpisodePath } from "../../utils/paths";
 
 function Publish() {
   const cartoons = useMemberItems(getCartoonsByMember);
+  const authorId = cartoons?.[0]?.MemberID;
 
   return (
     <PageShell
@@ -21,6 +22,12 @@ function Publish() {
       }
     >
       <section className="panel">
+        {authorId && (
+          <p className="publish-page">
+            คนอ่านเห็นผลงานทั้งหมดของคุณที่{" "}
+            <Link to={authorPath(authorId)}>หน้านักวาด</Link>
+          </p>
+        )}
         {cartoons?.length === 0 && (
           <p>ยังไม่มีผลงาน กด "สร้างเรื่องใหม่" เพื่อเริ่มเรื่องแรก</p>
         )}

@@ -1,6 +1,7 @@
 import { ConfigProvider } from "antd";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { siteTheme } from "./constants/theme";
+import AuthorPage from "./pages/author/author";
 import MembersOnly from "./pages/component/MembersOnly";
 import Login from "./pages/login/login";
 import Register from "./pages/register/register";
@@ -28,6 +29,7 @@ function App() {
           <Route path="/Login" element={<Login />} />
           <Route path="/Register" element={<Register />} />
           <Route path="/Home" element={<Dashboard />} />
+          <Route path="/author/:authorId" element={<AuthorPage />} />
           <Route path="/cartoon/:cartoonId" element={<CartoonPage />} />
           <Route
             path="/cartoon/:cartoonId/episode/:episodeId"

@@ -1,11 +1,20 @@
-import { Cartoon, Category, PublishedCartoon } from "../../interfaces/models";
+import {
+  Author,
+  Cartoon,
+  Category,
+  PublishedCartoon,
+  SignedCartoon,
+} from "../../interfaces/models";
 import { SeriesPayload } from "../../interfaces/payloads";
 import { deleteResult, getData, Id, postResult, putResult } from "./client";
 
 export const getAllCartoons = () => getData<Cartoon[]>("/home");
 
 export const getCartoonById = (cartoonId: Id) =>
-  getData<Cartoon>(`/cartoon/${cartoonId}`);
+  getData<SignedCartoon>(`/cartoon/${cartoonId}`);
+
+export const getAuthor = (memberId: Id) =>
+  getData<Author>(`/authors/${memberId}`);
 
 export const getCartoonsByMember = (memberId: Id) =>
   getData<PublishedCartoon[]>(`/cartoons/${memberId}`);

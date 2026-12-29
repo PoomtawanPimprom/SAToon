@@ -25,8 +25,24 @@
   overflow-wrap: anywhere;
 }
 
+.cartoon-author {
+  margin-top: 4px;
+  font-size: 19px;
+}
+
+.cartoon-author a {
+  color: #fff;
+  font-weight: 500;
+  text-underline-offset: 5px;
+  overflow-wrap: anywhere;
+}
+
+.cartoon-author a:hover {
+  color: var(--mint);
+}
+
 .cartoon-genre {
-  margin: 4px 0 14px;
+  margin: 0 0 14px;
   font-size: 19px;
   font-weight: 400;
 }
