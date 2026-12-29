@@ -52,7 +52,7 @@ func UpdatePaymentEp(c *gin.Context) {
 			return charge.Error
 		}
 		if charge.RowsAffected == 1 {
-			payment = entity.PaymentEpisode{MemberID: &member.ID, EpisodesID: &episode.ID}
+			payment = entity.PaymentEpisode{MemberID: &member.ID, EpisodesID: &episode.ID, Price: &episode.Price}
 			if cartoon.MemberID != nil {
 				payment.AuthorCoins = episode.Price * authorPercent / 100
 				if err := tx.Model(&entity.Member{}).

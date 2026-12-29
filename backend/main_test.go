@@ -297,6 +297,46 @@ func TestCommentsAreDeletedByTheirWriterOrAnAdmin(t *testing.T) {
 	}
 }
 
+func TestCoinHistoryExplainsTheBalance(t *testing.T) {
+	author, reader, admin := newMember(t, "author", 0), newMember(t, "reader", 0), newMember(t, "admin", 0)
+	t.Setenv("SATOON_ADMINS", admin.Username)
+	cartoon := newCartoon(t, author, "")
+	episode := newEpisode(t, author, cartoon, 3, 45)
+
+	topUp := fmt.Sprintf("/package/%d/1", reader.ID)
+	ok(t, admin, "POST", fmt.Sprintf("/topups/%d/approve", idOf(ok(t, reader, "POST", topUp, nil))), nil)
+	ok(t, admin, "POST", fmt.Sprintf("/topups/%d/reject", idOf(ok(t, reader, "POST", topUp, nil))), nil)
+	ok(t, reader, "POST", topUp, nil)
+	ok(t, reader, "POST", fmt.Sprintf("/PaymentEP/%d/%d", reader.ID, episode), nil)
+	// A later price does not change what was paid.
+	ok(t, author, "PUT", fmt.Sprintf("/episode/%d", episode), episodeBody("x", 3, 90))
+
+	path := fmt.Sprintf("/coins/%d", reader.ID)
+	list := ok(t, reader, "GET", path, nil).([]any)
+	want := []struct {
+		kind   string
+		coins  float64
+		status any
+	}{{"purchase", -45, nil}, {"topup", 185, "pending"}, {"topup", 185, "rejected"}, {"topup", 185, "approved"}}
+	if len(list) != len(want) {
+		t.Fatalf("got %v", list)
+	}
+	for i, entry := range want {
+		if field(list[i], "Kind") != entry.kind || field(list[i], "Coins") != entry.coins || field(list[i], "Status") != entry.status {
+			t.Errorf("entry %d: got %v, want %v", i, list[i], entry)
+		}
+	}
+	if field(list[0], "CartoonID") != float64(cartoon) || field(list[0], "Epnumber") != 3.0 || coinsOf(reader) != 140 {
+		t.Errorf("got %v and %d coins", list[0], coinsOf(reader))
+	}
+
+	list = ok(t, author, "GET", fmt.Sprintf("/coins/%d", author.ID), nil).([]any)
+	if len(list) != 1 || field(list[0], "Kind") != "sale" || field(list[0], "Coins") != 31.0 {
+		t.Errorf("got %v", list)
+	}
+	refuse(t, 403, author, "GET", path, nil)
+}
+
 func TestChangingTheAccountNeedsThePassword(t *testing.T) {
 	hash, err := auth.HashPassword("old")
 	if err != nil {

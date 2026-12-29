@@ -5,6 +5,7 @@ import Login from "./pages/login/login";
 import Register from "./pages/register/register";
 import Dashboard from "./pages/dashboard/dashboard";
 import BuyCoin from "./pages/payment_coin/payment_coin";
+import CoinHistory from "./pages/coin_history/coin_history";
 import TopUps from "./pages/topups/topups";
 import Account from "./pages/account/account";
 import Publish from "./pages/publish/publish";
@@ -36,6 +37,7 @@ function App() {
           />
           <Route path="/Account" element={<Account />} />
           <Route path="/Buycoin" element={<BuyCoin />} />
+          <Route path="/Coins" element={<CoinHistory />} />
           <Route path="/Topups" element={<TopUps />} />
           <Route path="/Bookshelf" element={<BookshelfFollowed />} />
           <Route path="/Bookshelf/Followed" element={<BookshelfFollowed />} />

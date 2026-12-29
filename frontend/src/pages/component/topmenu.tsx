@@ -42,6 +42,11 @@ function Topmenu() {
       label: "บัญชีของฉัน",
       onClick: () => navigate("/Account"),
     },
+    {
+      key: "coins",
+      label: "ประวัติเหรียญ",
+      onClick: () => navigate("/Coins"),
+    },
     ...(isAdmin
       ? [
           {

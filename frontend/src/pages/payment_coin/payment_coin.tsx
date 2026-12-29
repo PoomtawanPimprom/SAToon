@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router";
 import "./styles/content.css";
 
 import PageShell from "../component/PageShell";
@@ -48,7 +49,8 @@ function BuyCoin() {
         <>
           <h1 className="page-title">เติมเหรียญ</h1>
           <p className="coin-balance">
-            ตอนนี้คุณมี {member?.Coins.toLocaleString()} เหรียญ
+            ตอนนี้คุณมี {member?.Coins.toLocaleString()} เหรียญ{" "}
+            <Link to="/Coins">ดูประวัติเหรียญ</Link>
           </p>
         </>
       }

@@ -87,6 +87,22 @@ export interface CoinPackage {
   Coin: number;
 }
 
+/** Something that changed the coins of a member. */
+export interface CoinEntry {
+  Kind: "topup" | "purchase" | "sale";
+  At: string;
+  /** Negative when they were spent. */
+  Coins: number;
+  /** Only for top-ups: the coins count once it is approved. */
+  Status?: "pending" | "approved" | "rejected";
+  /** Only for top-ups: the price. */
+  Baht?: number;
+  /** Only for purchases and sales. */
+  CartoonID?: number;
+  CartoonTitle?: string;
+  Epnumber: number;
+}
+
 /** A coin top-up that waits for an admin. */
 export interface PendingTopUp {
   ID: number;
