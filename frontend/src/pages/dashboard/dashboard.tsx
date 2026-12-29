@@ -1,20 +1,92 @@
 import { useState, useEffect } from "react";
-import { Layout } from "antd";
-import { useNavigate } from "react-router";
-import PageHeader from "../component/PageHeader";
+import { Link } from "react-router";
+import PageShell from "../component/PageShell";
+import Eyes from "../component/Eyes";
 import "./style/style.css";
-import TopRatedCard from "./component/TopRatedCard";
+import CartoonCard from "./component/CartoonCard";
+import { useGenres } from "../../hooks/useGenres";
 import { useTopRatedCartoon } from "../../hooks/useTopRatedCartoon";
 import { Cartoon } from "../../interfaces/models";
 import { getAllCartoons } from "../../services/https/cartoons";
-import { setSelectedCartoonId } from "../../utils/session";
 
-function Dashboard() {
-  const navigate = useNavigate();
-  const [cartoons, setCartoons] = useState<Cartoon[]>([]);
+interface SearchHeroProps {
+  cartoons: Cartoon[];
+  genreOf: (cartoon: Cartoon) => string | undefined;
+}
+
+/**
+ * Shows the top 3, or the cartoons that match the search. The search is kept
+ * here because the menu loads the coin balance on every render of the page.
+ */
+function SearchHero({ cartoons, genreOf }: SearchHeroProps) {
+  const [search, setSearch] = useState("");
   const first = useTopRatedCartoon(1);
   const second = useTopRatedCartoon(2);
   const third = useTopRatedCartoon(3);
+
+  const query = search.trim().toLowerCase();
+  const found = cartoons.filter(({ Title }) =>
+    Title.toLowerCase().includes(query),
+  );
+
+  return (
+    <>
+      <div className="home-hero">
+        <div className="home-search">
+          <h1 className="home-title">
+            <span>วันนี้ส่อง</span>
+            <span>เรื่องไหนดี</span>
+          </h1>
+          <label htmlFor="search">พิมพ์ชื่อเรื่องที่อยากอ่าน</label>
+          <input
+            id="search"
+            type="search"
+            placeholder="เช่น Naruto"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <Eyes className="home-eyes" />
+      </div>
+      <h2 className="home-top-title" aria-live="polite">
+        {query ? "ผลการค้นหา" : "3 เรื่องที่คนถูกใจมากที่สุด"}
+      </h2>
+      <div className="home-top">
+        {query
+          ? found.map((cartoon) => (
+              <CartoonCard
+                key={cartoon.ID}
+                cartoon={cartoon}
+                genre={genreOf(cartoon)}
+                large
+              />
+            ))
+          : [first, second, third].map(
+              (cartoon, index) =>
+                cartoon &&
+                cartoon.ID > 0 && (
+                  <CartoonCard
+                    key={cartoon.ID}
+                    cartoon={cartoon}
+                    genre={genreOf(cartoon)}
+                    rank={index + 1}
+                    large
+                  />
+                ),
+            )}
+        {query && found.length === 0 && (
+          <p className="home-not-found">
+            ส่องแล้วไม่เจอเรื่องนี้ ลองพิมพ์ชื่ออื่น หรือเลือกจากรายการด้านล่าง
+          </p>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Dashboard() {
+  const [cartoons, setCartoons] = useState<Cartoon[]>([]);
+  const genreOf = useGenres();
 
   useEffect(() => {
     const loadCartoons = async () => {
@@ -26,108 +98,28 @@ function Dashboard() {
     loadCartoons();
   }, []);
 
-  const openCartoon = (cartoonId: number | undefined) => {
-    setSelectedCartoonId(cartoonId);
-    navigate("/Home/cartoon");
-  };
-
   return (
-    <Layout>
-      <PageHeader />
-      <Layout.Content
-        style={{ padding: "10px 10px 10px 10px", height: "100%" }}
-        className="dashboardbackgroud"
-      >
-        <div className="dashboardbackgroud">
-          <div className="alltop">
-            <div className="dashboardmain">
-              <div className="imageshow">
-                <img
-                  className="imageshowimage"
-                  src={first?.Horizontal_Thumbnail}
-                  alt="search--v1"
-                />
-              </div>
-              <div className="infotop">
-                <div className="infotopbox">
-                  <div className="info">
-                    <h1 className="toonname">{first?.Title}</h1>
-                    <br></br>
-                    <div className="detailinfodash">
-                      <p className="infodashdt">{first?.Summary}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Top 3 */}
-          <div className="ratingshowmain">
-            <div className="boxratingshowmain">
-              <div className="ratinghead">
-                <span className="headrating">Top 3 </span>
-                <span className="headrating2"> weekly✨</span>
-              </div>
-              <div className="row">
-                <div className="cartoon">
-                  <TopRatedCard
-                    rank={1}
-                    cartoon={first}
-                    onClick={() => openCartoon(first?.ID)}
-                  />
-                  <TopRatedCard
-                    rank={2}
-                    cartoon={second}
-                    onClick={() => openCartoon(second?.ID)}
-                  />
-                  <TopRatedCard
-                    rank={3}
-                    cartoon={third}
-                    onClick={() => openCartoon(third?.ID)}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* All cartoons */}
-          <div className="cartoonlistshowdashboad">
-            <div className="boxcartoonlistshowdashboad">
-              <div className="cartoonlistshowdashboadhead">
-                <h1 className="headcartoonlistshowdashboad">Cartoon</h1>
-              </div>
-
-              <div className="remforslidebarcartoonlistshowdashboad">
-                <div className="listcartoonlistshowdashboad">
-                  {cartoons.map((cartoon) => (
-                    <div
-                      key={cartoon.ID}
-                      className="listboxcartoonlistshowdashboad"
-                      onClick={() => openCartoon(cartoon.ID)}
-                    >
-                      <div className="listshowdashboad">
-                        <div className="coverpage1">
-                          <img
-                            className="coverpage1"
-                            src={cartoon.Square_Thumbnail}
-                            alt="search--v1"
-                          />
-                        </div>
-                        <div className="infotoonlist1">
-                          <h2 className="toonnamelist1">{cartoon.Title}</h2>
-                          <h1 className="EP1"> </h1>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+    <PageShell
+      className="home"
+      hero={<SearchHero cartoons={cartoons} genreOf={genreOf} />}
+    >
+      <h2 className="section-title home-all-title">ทุกเรื่องบน SAToon</h2>
+      <div className="home-all">
+        {cartoons.map((cartoon) => (
+          <CartoonCard
+            key={cartoon.ID}
+            cartoon={cartoon}
+            genre={genreOf(cartoon)}
+          />
+        ))}
+        <div className="home-publish">
+          <p>มีเรื่องของตัวเองไหม</p>
+          <Link to="/Publish" className="btn btn--black">
+            เผยแพร่ผลงาน
+          </Link>
         </div>
-      </Layout.Content>
-    </Layout>
+      </div>
+    </PageShell>
   );
 }
 

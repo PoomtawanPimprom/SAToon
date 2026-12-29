@@ -15,19 +15,20 @@ function BookshelfFollowed() {
   };
 
   return (
-    <BookshelfLayout title="การ์ตูนที่ติดตาม">
-      <div className="info-box-Area">
-        {/* The API can return the same cartoon twice, so IDs are not unique. */}
-        {cartoons.map((cartoon, index) => (
-          <BookshelfItem
-            key={index}
-            title={cartoon.Title}
-            thumbnail={cartoon.Square_Thumbnail}
-            createdAt={cartoon.CreatedAt}
-            onClick={() => openCartoon(cartoon.ID)}
-          />
-        ))}
-      </div>
+    <BookshelfLayout
+      isEmpty={cartoons?.length === 0}
+      emptyText='ยังไม่ได้ติดตามเรื่องไหน กด "ติดตาม" ในหน้าเรื่องที่ชอบ แล้วเรื่องนั้นจะมาอยู่ตรงนี้'
+    >
+      {/* The API can return the same cartoon twice, so IDs are not unique. */}
+      {cartoons?.map((cartoon, index) => (
+        <BookshelfItem
+          key={index}
+          title={cartoon.Title}
+          thumbnail={cartoon.Square_Thumbnail}
+          createdAt={cartoon.CreatedAt}
+          onClick={() => openCartoon(cartoon.ID)}
+        />
+      ))}
     </BookshelfLayout>
   );
 }

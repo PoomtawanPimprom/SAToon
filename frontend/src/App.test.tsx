@@ -12,8 +12,8 @@ beforeEach(() => {
 
 test("shows the login page on the root path", () => {
   render(<App />);
-  expect(screen.getByPlaceholderText("USER NAME")).toBeInTheDocument();
-  expect(screen.getByPlaceholderText("PASSWORD")).toBeInTheDocument();
+  expect(screen.getByLabelText("ชื่อผู้ใช้")).toBeInTheDocument();
+  expect(screen.getByLabelText("รหัสผ่าน")).toBeInTheDocument();
 });
 
 test("remembers the token after a login", async () => {
@@ -22,9 +22,9 @@ test("remembers the token after a login", async () => {
     json: async () => ({ data: { ID: 1, Username: "a", Token: "t" } }),
   });
   render(<App />);
-  userEvent.type(screen.getByPlaceholderText("USER NAME"), "a");
-  userEvent.type(screen.getByPlaceholderText("PASSWORD"), "b");
-  userEvent.click(screen.getByText("Login", { selector: "button *" }));
+  userEvent.type(screen.getByLabelText("ชื่อผู้ใช้"), "a");
+  userEvent.type(screen.getByLabelText("รหัสผ่าน"), "b");
+  userEvent.click(screen.getByRole("button", { name: "เข้าสู่ระบบ" }));
 
   await waitFor(() => expect(getToken()).toBe("t"));
   expect(getUsername()).toBe("a");
@@ -41,7 +41,7 @@ test("logs out from the menu", async () => {
   userEvent.click(screen.getByRole("button", { name: "เมนู" }));
   userEvent.click(await screen.findByText("ออกจากระบบ"));
 
-  expect(await screen.findByPlaceholderText("USER NAME")).toBeInTheDocument();
+  expect(await screen.findByLabelText("ชื่อผู้ใช้")).toBeInTheDocument();
   expect(getToken()).toBeNull();
   expect(getUsername()).toBeUndefined();
 });

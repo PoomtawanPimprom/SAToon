@@ -1,16 +1,15 @@
 import { useState, useEffect } from "react";
-import "./styles/header.css";
 import "./styles/content.css";
-import { Layout, ConfigProvider } from "antd";
 
-import Topmenu from "../component/topmenu";
-import { mainTheme, navigationHeaderStyle } from "../../constants/theme";
+import PageShell from "../component/PageShell";
 import { useCurrentMember } from "../../hooks/useCurrentMember";
 import { CoinPackage } from "../../interfaces/models";
 import { getCoinPackages, requestTopUp } from "../../services/https/coins";
-import { confirmPayment, showPaymentError, showTopUpRequested } from "../../utils/confirmPayment";
-
-const { Header } = Layout;
+import {
+  confirmPayment,
+  showPaymentError,
+  showTopUpRequested,
+} from "../../utils/confirmPayment";
 
 function BuyCoin() {
   const member = useCurrentMember();
@@ -28,8 +27,8 @@ function BuyCoin() {
 
   const handleBuy = async (coinPackage: CoinPackage) => {
     const confirmed = await confirmPayment(
-      "คุณต้องการชำระเงิน?",
-      `คุณต้องการจ่ายชำระจำนวน THB ${coinPackage.Price}`,
+      `เติม ${coinPackage.Coin.toLocaleString()} เหรียญ?`,
+      `ราคา ${coinPackage.Price.toLocaleString()} บาท เหรียญจะเข้าเมื่อผู้ดูแลยืนยันการชำระเงิน`,
     );
     if (!confirmed) {
       return;
@@ -43,71 +42,36 @@ function BuyCoin() {
   };
 
   return (
-    <ConfigProvider theme={mainTheme}>
-      <Layout className="layout">
-        <Header style={navigationHeaderStyle}>
-          <Topmenu />
-        </Header>
-        <div id="grad1">
-          <div className="box3-4">
-            <div className="box3">
-              <div className="group">
-                <div className="overlap">
-                  <div className="overlap-group">
-                    <div className="text-wrapper">เหรียญของฉัน</div>
-                    <div className="my-coin">
-                      <div className="div-wrapper">
-                        <div className="div">{member?.Coins}</div>
-                      </div>
-                    </div>
-                  </div>
-                  <img
-                    className="image"
-                    alt="Image"
-                    src={require("./pictures/image-4.png")}
-                  />
-                </div>
-              </div>
-            </div>
-            <div className="box4">
-              <div className="box4-content">
-                {packages.map((p) => (
-                  <div
-                    key={p.ID}
-                    onClick={() => handleBuy(p)}
-                    className="box4-flex"
-                  >
-                    <div className="box">
-                      <div className="group">
-                        <div className="overlap-group">
-                          <div className="rectangle">
-                            <div className="box4-text">THB {p.Price}</div>
-                          </div>
-                          <div className="overlap">
-                            <div className="text-wrapper">{p.Coin}</div>
-                            <img
-                              className="image"
-                              alt="Image"
-                              src={require("./pictures/image-4.png")}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="satoon-footer">
-              <img
-                className="satoon-img2"
-                src={require("./pictures/logo.png")}
-              />
-            </div>
-          </div>
-        </div>
-      </Layout>
-    </ConfigProvider>
+    <PageShell
+      hero={
+        <>
+          <h1 className="page-title">เติมเหรียญ</h1>
+          <p className="coin-balance">
+            ตอนนี้คุณมี {member?.Coins.toLocaleString()} เหรียญ
+          </p>
+        </>
+      }
+    >
+      <ul className="coin-packages">
+        {packages.map((coinPackage) => (
+          <li key={coinPackage.ID}>
+            <p className="coin-amount">
+              <img src={require("./pictures/image-4.png")} alt="" />
+              {coinPackage.Coin.toLocaleString()}
+              <span>เหรียญ</span>
+            </p>
+            <button
+              type="button"
+              className="btn"
+              aria-label={`เติม ${coinPackage.Coin} เหรียญ ราคา ${coinPackage.Price} บาท`}
+              onClick={() => handleBuy(coinPackage)}
+            >
+              {coinPackage.Price.toLocaleString()} บาท
+            </button>
+          </li>
+        ))}
+      </ul>
+    </PageShell>
   );
 }
 

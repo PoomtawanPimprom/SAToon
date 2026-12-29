@@ -27,11 +27,9 @@ export function useThumbnailUpload() {
 
   const uploadButton =
     fileList.length >= 1 ? null : (
-      <div>
-        <PlusOutlined className="text-btn-upload-square" />
-        <div className="text-btn-upload-square" style={{ marginTop: 10 }}>
-          select an image to upload
-        </div>
+      <div className="upload-button">
+        <PlusOutlined />
+        <div>เลือกรูป</div>
       </div>
     );
 

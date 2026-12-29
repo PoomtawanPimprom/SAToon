@@ -1,54 +1,100 @@
+import { useState } from "react";
+import { Link } from "react-router";
+import EpisodeEyes from "./EpisodeEyes";
 import { Episode } from "../../../interfaces/models";
 
 interface EpisodeListItemProps {
   episode: Episode;
   isBought: boolean;
+  /** Balance of the member; undefined until it has been loaded. */
+  coins: number | undefined;
   onOpen: () => void;
-  onBuy: () => void;
+  onBuy: () => Promise<void>;
 }
 
 function EpisodeListItem({
   episode,
   isBought,
+  coins,
   onOpen,
   onBuy,
 }: EpisodeListItemProps) {
-  return (
-    <div className="list">
-      <div className="listbox">
-        <div className="imgEP">
-          <img className="imgForEP" src={episode.Thumbnail} />
-        </div>
-        <div className="EPinfoCartoon">
-          <div className="EPNumber">
-            <p className="NumberEPInCartoon">EP.{episode.Epnumber}</p>
-          </div>
-          <div className="blankSpaceInEPCartoon1"></div>
-          <div className="toonnameAndDate">
-            <p className="toonnameInCatoon">{episode.Title}</p>
-            <p className="DateInCartoon"> </p>
-          </div>
-          <div className="blankSpaceInEPCartoon2"></div>
+  const [isAsking, setIsAsking] = useState(false);
+  const [isBuying, setIsBuying] = useState(false);
+  const isAffordable = coins === undefined || coins >= episode.Price;
 
-          <div className="priceInCartoon">
-            {isBought ? (
-              <div>
-                <div style={{ color: "white" }} onClick={onOpen}>
-                  สินค้าถูกซื้อแล้ว!
-                </div>
-              </div>
-            ) : (
-              <div className="boxforprice" onClick={onBuy}>
-                <div className="boxprice">
-                  <p className="EPPrice">{episode.Price} 🪙</p>
-                </div>
-                <div className="blankpriceForBackIn"></div>
-              </div>
-            )}
-          </div>
-        </div>
+  const buy = async () => {
+    setIsBuying(true);
+    await onBuy();
+    setIsBuying(false);
+    setIsAsking(false);
+  };
+
+  const renderAction = () => {
+    if (isBought) {
+      return (
+        <button
+          type="button"
+          className="btn btn--black"
+          aria-label={`อ่านตอนที่ ${episode.Epnumber}`}
+          onClick={onOpen}
+        >
+          อ่าน
+        </button>
+      );
+    }
+    if (!isAsking) {
+      return (
+        <button
+          type="button"
+          className="btn"
+          aria-label={`ซื้อตอนที่ ${episode.Epnumber} ราคา ${episode.Price} เหรียญ`}
+          onClick={() => setIsAsking(true)}
+        >
+          ซื้อ {episode.Price} เหรียญ
+        </button>
+      );
+    }
+    return (
+      <div className="episode-confirm">
+        <p>
+          ใช้ {episode.Price} เหรียญ จากที่มี {coins}
+        </p>
+        {isAffordable ? (
+          <button
+            type="button"
+            className="btn btn--magenta"
+            disabled={isBuying}
+            onClick={buy}
+          >
+            ซื้อตอนนี้
+          </button>
+        ) : (
+          <Link to="/Buycoin" className="btn btn--magenta">
+            เติมเหรียญ
+          </Link>
+        )}
+        <button
+          type="button"
+          className="btn btn--text"
+          onClick={() => setIsAsking(false)}
+        >
+          ยกเลิก
+        </button>
       </div>
-    </div>
+    );
+  };
+
+  return (
+    <li className="episode">
+      <EpisodeEyes state={isBought ? "open" : isAsking ? "half" : "shut"} />
+      <img className="cover" src={episode.Thumbnail} alt="" />
+      <div className="episode-text">
+        <p className="episode-number">ตอนที่ {episode.Epnumber}</p>
+        <h3 className="episode-title">{episode.Title}</h3>
+      </div>
+      {renderAction()}
+    </li>
   );
 }
 

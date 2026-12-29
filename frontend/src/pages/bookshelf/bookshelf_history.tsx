@@ -15,18 +15,19 @@ function BookshelfHistory() {
   };
 
   return (
-    <BookshelfLayout title="ประวัติการอ่าน">
-      <div className="info-box-Area">
-        {cartoons.map((cartoon) => (
-          <BookshelfItem
-            key={cartoon.ID}
-            title={cartoon.Title}
-            thumbnail={cartoon.Square_Thumbnail}
-            createdAt={cartoon.Datetime}
-            onClick={() => openCartoon(cartoon.ID)}
-          />
-        ))}
-      </div>
+    <BookshelfLayout
+      isEmpty={cartoons?.length === 0}
+      emptyText="ยังไม่มีประวัติการอ่าน เปิดอ่านสักตอน แล้วเรื่องนั้นจะมาอยู่ตรงนี้"
+    >
+      {cartoons?.map((cartoon) => (
+        <BookshelfItem
+          key={cartoon.ID}
+          title={cartoon.Title}
+          thumbnail={cartoon.Square_Thumbnail}
+          createdAt={cartoon.Datetime}
+          onClick={() => openCartoon(cartoon.ID)}
+        />
+      ))}
     </BookshelfLayout>
   );
 }

@@ -1,13 +1,11 @@
 import { useState, useEffect } from "react";
-import { Layout } from "antd";
 import { useNavigate } from "react-router";
-import "./style/LikeButton.css";
 import "./style/style.css";
-import "./style/followButton.css";
 
-import PageHeader from "../component/PageHeader";
+import PageShell from "../component/PageShell";
 import EpisodeListItem from "./component/EpisodeListItem";
 import { useCurrentMember } from "../../hooks/useCurrentMember";
+import { useGenres } from "../../hooks/useGenres";
 import { Cartoon, Episode } from "../../interfaces/models";
 import {
   checkFollow,
@@ -26,11 +24,7 @@ import {
   createRating,
   deleteRating,
 } from "../../services/https/ratings";
-import {
-  confirmPayment,
-  showPaymentError,
-  showPaymentSuccess,
-} from "../../utils/confirmPayment";
+import { showPaymentError, showPaymentSuccess } from "../../utils/confirmPayment";
 import {
   getSelectedCartoonId,
   setSelectedEpisodeId,
@@ -39,6 +33,7 @@ import {
 function CartoonPage() {
   const navigate = useNavigate();
   const member = useCurrentMember();
+  const genreOf = useGenres();
   const [cartoon, setCartoon] = useState<Cartoon>();
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [isBoughtById, setIsBoughtById] = useState<Record<number, boolean>>({});
@@ -91,16 +86,9 @@ function CartoonPage() {
   }, [episodes, isBoughtById, member?.ID]);
 
   const handleBuy = async (episode: Episode) => {
-    const confirmed = await confirmPayment(
-      "คุณต้องการชำระเหรียญ?",
-      `คุณต้องการจ่ายชำระเหรียญจำนวน  ${episode.Price} Coin`,
-    );
-    if (!confirmed) {
-      return;
-    }
     const result = await buyEpisode(episode.ID, member?.ID);
     if (result.status) {
-      showPaymentSuccess(`คุณใช้ coin จำนวน ${episode.Price}`);
+      showPaymentSuccess(`คุณใช้ ${episode.Price} เหรียญ`);
     } else {
       showPaymentError(result.message);
     }
@@ -130,77 +118,69 @@ function CartoonPage() {
     }
   };
 
-  return (
-    <Layout>
-      <PageHeader />
-      <Layout.Content
-        style={{ padding: "10px 10px 10px 10px", height: "100%" }}
-        className="dashboardbackgroud"
-      >
-        <div className="dashboardbackgroud">
-          <div className="all">
-            <div className="top">
-              <div className="imageshowInCartoon">
-                <img
-                  className="imageshowimage"
-                  src={cartoon?.Horizontal_Thumbnail}
-                  alt="search--v1"
-                />
-              </div>
-            </div>
-            <div className="below">
-              <div className="infobox">
-                <div className="info">
-                  <h1 className="toonname">{cartoon?.Title}</h1>
-                  <br></br>
-                  <div className="detailinfo">
-                    <br></br>
-                    <p>{cartoon?.Summary}</p>
-                  </div>
-
-                  <div className="showlike"></div>
-                  <div className="blankspace"></div>
-                  <div className="followNlikeButton">
-                    <div>
-                      <div
-                        onClick={toggleFollow}
-                        className={isFollowed ? "Followed" : "Follow"}
-                      >
-                        {isFollowed ? "✔️  Followed" : "➕ Follow"}
-                      </div>
-                    </div>
-
-                    <div className="likebutton">
-                      <div
-                        onClick={toggleLike}
-                        className={isLiked ? "liked" : "LIKE"}
-                      >
-                        {isLiked ? "💖 LIKED" : "🤍 LIKE"}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="eplist">
-                <div className="blankspaceep"></div>
-                <div className="listzone">
-                  {episodes.map((episode) => (
-                    <EpisodeListItem
-                      key={episode.ID}
-                      episode={episode}
-                      isBought={isBoughtById[episode.ID]}
-                      onOpen={() => openEpisode(episode.ID)}
-                      onBuy={() => handleBuy(episode)}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+  const hero = cartoon && (
+    <div className="cartoon-hero">
+      <img
+        className="cover"
+        src={cartoon.Square_Thumbnail}
+        alt={`ปก ${cartoon.Title}`}
+      />
+      <div className="cartoon-info">
+        <h1 className="cartoon-title">{cartoon.Title}</h1>
+        <p className="cartoon-genre">{genreOf(cartoon)}</p>
+        <p className="cartoon-summary">{cartoon.Summary}</p>
+        <div className="cartoon-actions">
+          <button
+            type="button"
+            className="btn"
+            aria-pressed={isFollowed}
+            onClick={toggleFollow}
+          >
+            {isFollowed ? "กำลังติดตาม" : "ติดตาม"}
+          </button>
+          <button
+            type="button"
+            className="btn btn--white"
+            aria-pressed={isLiked}
+            onClick={toggleLike}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 20.5 4.2 12.7a5 5 0 0 1 7.1-7.1l.7.8.7-.8a5 5 0 0 1 7.1 7.1z"
+                fill={isLiked ? "currentColor" : "none"}
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+              />
+            </svg>
+            {isLiked ? "ถูกใจแล้ว" : "ถูกใจ"}
+          </button>
         </div>
-      </Layout.Content>
-    </Layout>
+      </div>
+    </div>
+  );
+
+  return (
+    <PageShell hero={hero}>
+      <section className="panel">
+        <h2 className="section-title cartoon-episodes-title">ตอนทั้งหมด</h2>
+        <p className="cartoon-hint">
+          ตาเปิดคือตอนที่อ่านได้แล้ว ตาปิดคือตอนที่ต้องใช้เหรียญซื้อก่อน
+        </p>
+        <ul className="episodes">
+          {episodes.map((episode) => (
+            <EpisodeListItem
+              key={episode.ID}
+              episode={episode}
+              isBought={isBoughtById[episode.ID]}
+              coins={member?.Coins}
+              onOpen={() => openEpisode(episode.ID)}
+              onBuy={() => handleBuy(episode)}
+            />
+          ))}
+        </ul>
+      </section>
+    </PageShell>
   );
 }
 

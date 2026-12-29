@@ -1,9 +1,8 @@
 import { useState, useEffect } from "react";
-import { Button, Form, Input, Layout, Select, Upload } from "antd";
+import { Form, Input, Select, Upload } from "antd";
 import type { UploadChangeParam } from "antd/es/upload";
 import { useNavigate } from "react-router";
 import PublishLayout from "../component/PublishLayout";
-import "./style/publish_series.css";
 import { useCurrentMember } from "../../hooks/useCurrentMember";
 import { useStatusMessage } from "../../hooks/useStatusMessage";
 import { useThumbnailUpload } from "../../hooks/useThumbnailUpload";
@@ -11,7 +10,6 @@ import { Category } from "../../interfaces/models";
 import { createSeries, getCategories } from "../../services/https/cartoons";
 
 const { TextArea } = Input;
-const { Content, Sider } = Layout;
 
 const UPLOAD_URL = "http://localhost:3000/Publish_Se";
 
@@ -57,81 +55,68 @@ function PublishSeries() {
   };
 
   return (
-    <PublishLayout
-      step={0}
-      uploadTheme={{ actionsColor: "black", controlHeightLG: 90 }}
-    >
-      <Form onFinish={onFinish} layout="vertical">
-        <Sider width={500} style={{ backgroundColor: "transparent" }}>
-          <p className="text-Upload-Series">Upload Your Series</p>
-          <Form.Item>
-            <p className="text-Square">Square Thumbnail</p>
-            <div className="bg_btn_square">
-              <Form.Item name="square_thumbnail">
-                <Upload action={UPLOAD_URL} {...squareThumbnail.uploadProps}>
-                  {squareThumbnail.uploadButton}
-                </Upload>
-              </Form.Item>
-            </div>
-            <p className="text-Vertical">Horizontal Thumbnail</p>
-            <div className="bg_btn_square">
-              <Form.Item name="horizontal_Thumbnail">
-                <Upload
-                  action={UPLOAD_URL}
-                  {...horizontalThumbnail.uploadProps}
-                >
-                  {horizontalThumbnail.uploadButton}
-                </Upload>
-              </Form.Item>
-            </div>
-          </Form.Item>
-        </Sider>
-        <Content style={{ width: "50vw" }} className="bg-from">
+    <PublishLayout title="สร้างเรื่องใหม่">
+      {contextHolder}
+      <Form
+        className="publish-form"
+        layout="vertical"
+        requiredMark={false}
+        onFinish={onFinish}
+      >
+        <div className="publish-form-pictures">
           <Form.Item
-            style={{
-              paddingLeft: "60px",
-              width: "48vw",
-              height: "60vh",
-              marginTop: "30px",
-            }}
-            labelCol={{ span: 4 }}
-            wrapperCol={{ span: 20 }}
+            name="square_thumbnail"
+            label="ปกสี่เหลี่ยมจัตุรัส"
+            rules={[{ required: true, message: "เลือกรูปปก" }]}
           >
-            <Form.Item label="Title" name="title">
-              <Input />
-            </Form.Item>
-            <Form.Item label="Genre" name="catagories_id">
-              <Select
-                showSearch
-                placeholder="Select a Genre"
-                optionFilterProp="children"
-              >
-                {categories.map((category) => (
-                  <Select.Option key={category.ID} value={category.ID}>
-                    {category.Type}
-                  </Select.Option>
-                ))}
-              </Select>
-            </Form.Item>
-            <Form.Item label="Summary" wrapperCol={{ span: 20 }} name="summary">
-              <TextArea rows={10} />
-            </Form.Item>
+            <Upload action={UPLOAD_URL} {...squareThumbnail.uploadProps}>
+              {squareThumbnail.uploadButton}
+            </Upload>
           </Form.Item>
-        </Content>
-        {contextHolder}
-        <Button
-          type="primary"
-          htmlType="submit"
-          style={{
-            marginLeft: "1200px",
-            marginTop: "230px",
-            borderRadius: "20px",
-            width: "120px",
-            height: "40px",
-          }}
-        >
-          Create Series
-        </Button>
+          <Form.Item
+            name="horizontal_Thumbnail"
+            label="ปกแนวนอน"
+            rules={[{ required: true, message: "เลือกรูปปกแนวนอน" }]}
+          >
+            <Upload action={UPLOAD_URL} {...horizontalThumbnail.uploadProps}>
+              {horizontalThumbnail.uploadButton}
+            </Upload>
+          </Form.Item>
+        </div>
+        <div className="publish-form-fields">
+          <Form.Item
+            name="title"
+            label="ชื่อเรื่อง"
+            rules={[
+              { required: true, whitespace: true, message: "กรอกชื่อเรื่อง" },
+            ]}
+          >
+            <Input />
+          </Form.Item>
+          <Form.Item
+            name="catagories_id"
+            label="แนว"
+            rules={[{ required: true, message: "เลือกแนวของเรื่อง" }]}
+          >
+            <Select
+              showSearch
+              placeholder="เลือกแนว"
+              optionFilterProp="children"
+            >
+              {categories.map((category) => (
+                <Select.Option key={category.ID} value={category.ID}>
+                  {category.Type}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+          <Form.Item name="summary" label="เรื่องย่อ">
+            <TextArea rows={8} />
+          </Form.Item>
+          <button type="submit" className="btn">
+            สร้างเรื่อง
+          </button>
+        </div>
       </Form>
     </PublishLayout>
   );

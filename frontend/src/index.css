@@ -1,15 +1,219 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  min-width: 1000px;
-    overflow: auto;
+:root {
+  --magenta: #c2268a;
+  --magenta-dark: #a81d76;
+  --mint: #6ae4ac;
+  --mint-pale: #e4f9ee;
+  --grey: #4a4a4a;
 }
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--mint-pale);
+  color: #000;
+  font-family: Mitr, sans-serif;
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 4px solid #000;
+  outline-offset: 3px;
+}
+
+/* Page frame: a hero on the tilted oval of the logo, then the content. */
+
+.page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  /* "hidden" can still be scrolled sideways when an element gets the focus. */
+  overflow: clip;
+}
+
+.page-top {
+  position: relative;
+  color: #fff;
+}
+
+/* Grows with the hero, so that its white text never leaves the oval. */
+.page-oval {
+  position: absolute;
+  top: -420px;
+  bottom: -150px;
+  left: -30%;
+  width: 160%;
+  border-radius: 50%;
+  background: var(--magenta);
+  transform: rotate(-7deg);
+}
+
+/* Heroes are taller here; a flatter curve keeps their text on the oval. */
+@media (max-width: 1000px) {
+  .page-oval {
+    left: -75%;
+    width: 250%;
+  }
+}
+
+.page-hero,
+.page-main {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.page-hero {
+  padding-top: 8px;
+  padding-bottom: 28px;
+}
+
+.page-main {
+  padding-bottom: 80px;
+}
+
+.page-title {
+  color: var(--mint);
+  font-size: clamp(38px, 5vw, 60px);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.section-title {
+  margin-bottom: 20px;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.panel {
+  padding: clamp(22px, 3.4vw, 40px);
+  border-radius: 40px;
+  background: #fff;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+/* Buttons and links that look like one. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 26px;
+  background: var(--mint);
+  color: #000;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.btn:hover {
+  background: #4fd498;
+  color: #000;
+}
+
+.btn--black {
+  background: #000;
+  color: #fff;
+}
+
+.btn--black:hover {
+  background: #333;
+  color: #fff;
+}
+
+.btn--magenta {
+  background: var(--magenta);
+  color: #fff;
+}
+
+.btn--magenta:hover {
+  background: var(--magenta-dark);
+  color: #fff;
+}
+
+.btn--white {
+  background: #fff;
+  color: var(--magenta-dark);
+}
+
+.btn--white:hover {
+  background: #fbe3f1;
+  color: var(--magenta-dark);
+}
+
+.btn--text {
+  padding: 0 10px;
+  background: none;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.btn--text:hover {
+  background: none;
+}
+
+/* sweetalert2 dialogs. */
+.dialog.swal2-popup {
+  border-radius: 40px;
+  color: #000;
+  font-family: Mitr, sans-serif;
+}
+
+.dialog .swal2-title {
+  font-weight: 600;
+}
+
+.dialog-actions {
+  gap: 10px;
+}
+
+/* Covers are stored as 200x200 images with the poster in the middle. */
+.cover {
+  flex: none;
+  display: block;
+  object-fit: cover;
+  background: #fff;
+}
+
+/* antd fields sit on white panels and need a clearer edge. */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-select .ant-select-selector {
+  border-color: #8a8a8a !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
 }

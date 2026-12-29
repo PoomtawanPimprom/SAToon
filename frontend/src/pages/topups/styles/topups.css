@@ -1,0 +1,9 @@
+.topup-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.topup-actions .btn {
+  min-height: 46px;
+}

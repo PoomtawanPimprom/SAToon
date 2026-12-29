@@ -1,34 +1,20 @@
-import type { CSSProperties } from "react";
 import type { ThemeConfig } from "antd";
 
-/** Theme of the pages shown after logging in. */
-export const mainTheme: ThemeConfig = {
-  components: {
-    Layout: {
-      colorBgHeader: "#0C134F",
-    },
-  },
+/** antd in the colours of the logo; the same values are in `index.css`. */
+export const siteTheme: ThemeConfig = {
   token: {
-    colorText: "#FFFFFF",
-    colorPrimary: "#5C469C",
-  },
-};
-
-/** Theme of the login and register pages. */
-export const authTheme: ThemeConfig = {
-  token: {
+    colorPrimary: "#C2268A",
+    colorLink: "#A81D76",
+    colorError: "#C4201D",
     colorText: "#000000",
-    colorPrimary: "#525252",
+    colorTextPlaceholder: "#6B6B6B",
+    fontFamily: "Mitr, sans-serif",
+    fontSize: 16,
+    borderRadius: 16,
+    controlHeight: 48,
   },
-};
-
-export const navigationHeaderStyle: CSSProperties = {
-  display: "flex",
-  justifyContent: "space-between",
-  flexDirection: "row",
-  userSelect: "none",
-  height: "84px",
-  alignItems: "center",
-  borderBottom: "1px solid",
-  borderBottomColor: "#0C134F",
+  components: {
+    Form: { labelFontSize: 17, itemMarginBottom: 32 },
+    Table: { headerBg: "#E4F9EE" },
+  },
 };
