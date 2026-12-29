@@ -16,9 +16,9 @@ func useSecret(t *testing.T, value string) {
 
 func TestTokenRoundTrip(t *testing.T) {
 	useSecret(t, strings.Repeat("a", 32))
-	id, err := VerifyToken(IssueToken(7))
-	if err != nil || id != 7 {
-		t.Fatalf("got member %d, error %v", id, err)
+	id, issuedAt, err := VerifyToken(IssueToken(7))
+	if err != nil || id != 7 || time.Since(issuedAt) > time.Minute {
+		t.Fatalf("got member %d, issued at %v, error %v", id, issuedAt, err)
 	}
 }
 
@@ -39,7 +39,7 @@ func TestInvalidTokens(t *testing.T) {
 		"expired":        issueToken(7, time.Now().Add(-time.Second)),
 	}
 	for name, token := range tokens {
-		if _, err := VerifyToken(token); err == nil {
+		if _, _, err := VerifyToken(token); err == nil {
 			t.Errorf("%s: the token was accepted", name)
 		}
 	}
@@ -49,7 +49,7 @@ func TestLoadSecret(t *testing.T) {
 	useSecret(t, "")
 	first := IssueToken(7)
 	useSecret(t, "")
-	if _, err := VerifyToken(first); err == nil {
+	if _, _, err := VerifyToken(first); err == nil {
 		t.Error("two random secrets must differ")
 	}
 

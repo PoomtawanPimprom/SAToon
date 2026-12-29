@@ -3,6 +3,7 @@
 export interface Member {
   ID: number;
   Username: string;
+  Email: string;
   Coins: number;
   /** Admins confirm the payment of coin top-ups. */
   IsAdmin?: boolean;

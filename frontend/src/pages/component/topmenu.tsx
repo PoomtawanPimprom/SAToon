@@ -37,6 +37,11 @@ function Topmenu() {
   };
 
   const menuItems = [
+    {
+      key: "account",
+      label: "บัญชีของฉัน",
+      onClick: () => navigate("/Account"),
+    },
     ...(isAdmin
       ? [
           {

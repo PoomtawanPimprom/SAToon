@@ -37,6 +37,9 @@ func setupRouter() *gin.Engine {
 	//All page
 	api.GET("/members", controller.ListMember)
 	api.GET("/login/:username", controller.GetMemberByUsername)
+	//Page.account
+	api.PUT("/members/:ID/password", controller.RequireSelf("ID"), controller.UpdatePassword)
+	api.PUT("/members/:ID/email", controller.RequireSelf("ID"), controller.UpdateEmail)
 	//Page.publish
 	api.GET("/cartoon/:ID", controller.GetCartoonByID)
 	api.GET("/episodes/:ID", controller.GetEpisodeByID)
