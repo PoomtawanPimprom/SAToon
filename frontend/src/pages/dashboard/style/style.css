@@ -70,6 +70,15 @@
   min-height: 220px;
 }
 
+/* The top 3 arrive in their order. */
+.home-top > :nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.home-top > :nth-child(3) {
+  animation-delay: 100ms;
+}
+
 .home-not-found {
   grid-column: 1 / -1;
   justify-self: start;
@@ -131,6 +140,11 @@
   width: 104px;
   height: 147px;
   border-radius: 16px;
+  transition: transform var(--motion-150) var(--ease-out);
+}
+
+.cartoon-card:hover .cover {
+  transform: translateY(-4px);
 }
 
 .cartoon-card-text {
@@ -189,6 +203,7 @@
 }
 
 .home-genres button {
+  transition: background-color var(--motion-150);
   min-height: 44px;
   padding: 0 18px;
   border: 0;
@@ -206,4 +221,15 @@
 .home-genres button[aria-pressed="true"] {
   background: var(--magenta);
   color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartoon-card .cover,
+  .home-genres button {
+    transition: none;
+  }
+
+  .cartoon-card:hover .cover {
+    transform: none;
+  }
 }

@@ -1,6 +1,7 @@
 import { ConfigProvider } from "antd";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router";
 import { siteTheme } from "./constants/theme";
+import { prefersReducedMotion } from "./utils/motion";
 import AuthorPage from "./pages/author/author";
 import MembersOnly from "./pages/component/MembersOnly";
 import Login from "./pages/login/login";
@@ -22,7 +23,12 @@ import CommentPage from "./pages/comment/mainpage/comment";
 
 function App() {
   return (
-    <ConfigProvider theme={siteTheme}>
+    <ConfigProvider
+      theme={{
+        ...siteTheme,
+        token: { ...siteTheme.token, motion: !prefersReducedMotion() },
+      }}
+    >
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Navigate to="/Home" replace />} />

@@ -95,6 +95,35 @@
   height: 64px;
 }
 
+/* Opens anew for every state: shut, half open while buying, then open. */
+.episode-eyes g {
+  transform-origin: 42px 34px;
+  animation: episode-eyes-open var(--motion-300) var(--ease-out);
+}
+
+@keyframes episode-eyes-open {
+  from {
+    transform: scaleY(0.1);
+  }
+}
+
+.heart--liked {
+  animation: heart-fill var(--motion-200) var(--ease-out);
+}
+
+@keyframes heart-fill {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .episode-eyes g,
+  .heart--liked {
+    animation: none;
+  }
+}
+
 .episode .cover {
   width: 78px;
   height: 110px;
