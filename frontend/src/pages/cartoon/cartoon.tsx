@@ -21,7 +21,7 @@ import {
   createRating,
   deleteRating,
 } from "../../services/https/ratings";
-import { showPaymentError, showPaymentSuccess } from "../../utils/dialogs";
+import { showPaymentError } from "../../utils/dialogs";
 import { errorText } from "../../utils/errorText";
 import {
   authorPath,
@@ -43,6 +43,8 @@ function CartoonPage() {
   const [cartoon, setCartoon] = useState<SignedCartoon | null>();
   const [episodes, setEpisodes] = useState<ListedEpisode[]>();
   const [lastRead, setLastRead] = useState<ReadCartoon>();
+  /** Coins spent on this page since the member was loaded. */
+  const [spent, setSpent] = useState(0);
   const [isFollowed, setIsFollowed] = useState(false);
   const [isLiked, setIsLiked] = useState(false);
 
@@ -83,7 +85,16 @@ function CartoonPage() {
   const handleBuy = async (episode: ListedEpisode) => {
     const result = await buyEpisode(episode.ID, memberId);
     if (result.status) {
-      showPaymentSuccess(`คุณใช้ ${episode.Price} เหรียญ`);
+      // This render also refreshes the balance in the menu.
+      setEpisodes((all) =>
+        all?.map((one) =>
+          one.ID === episode.ID ? { ...one, CanRead: true } : one,
+        ),
+      );
+      setSpent((sum) => sum + episode.Price);
+      showSuccess(
+        `ซื้อตอนที่ ${episode.Epnumber} แล้ว ใช้ ${episode.Price} เหรียญ อ่านได้เลย`,
+      );
     } else {
       showPaymentError(errorText(result.message, "ลองใหม่อีกครั้ง"));
     }
@@ -163,7 +174,13 @@ function CartoonPage() {
             aria-pressed={isLiked}
             onClick={toggleLike}
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <svg
+              className={isLiked ? "heart--liked" : undefined}
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
               <path
                 d="M12 20.5 4.2 12.7a5 5 0 0 1 7.1-7.1l.7.8.7-.8a5 5 0 0 1 7.1 7.1z"
                 fill={isLiked ? "currentColor" : "none"}
@@ -214,7 +231,7 @@ function CartoonPage() {
               key={episode.ID}
               episode={episode}
               isBought={episode.CanRead}
-              coins={member?.Coins}
+              coins={member && member.Coins - spent}
               readPath={episodePath(cartoonId, episode.ID)}
               onBuy={() => handleBuy(episode)}
               loginPath={isLoggedIn() ? undefined : pathToLogin}

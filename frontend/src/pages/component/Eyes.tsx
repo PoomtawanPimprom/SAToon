@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import "./styles/eyes.css";
+import { EASE_OUT, playOnce, prefersReducedMotion } from "../../utils/motion";
 
 interface EyesProps {
   /** Shut eyes, for when someone types a password. */
@@ -12,16 +14,21 @@ const REACH_Y = 64;
 /** From this distance in pixels the pupils are at the edge of the eyes. */
 const FULL_REACH_AT = 260;
 
-/** The eyes of the logo. They follow the pointer and the focused field. */
-function Eyes({ closed = false, className }: EyesProps) {
+const EYES = [
+  { side: "left", cx: 91, cy: 184 },
+  { side: "right", cx: 246, cy: 142 },
+];
+
+/**
+ * The eyes of the logo. They follow the pointer, taps and the focused field,
+ * and blink when someone pokes them.
+ */
+function Eyes({ closed = false, className = "" }: EyesProps) {
   const drawing = useRef<SVGSVGElement>(null);
-  const pupils = useRef<SVGGElement>(null);
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
     const lookAt = (x: number, y: number) => {
-      if (!drawing.current || !pupils.current || reducedMotion.matches) {
+      if (!drawing.current || prefersReducedMotion()) {
         return;
       }
       const box = drawing.current.getBoundingClientRect();
@@ -30,50 +37,75 @@ function Eyes({ closed = false, className }: EyesProps) {
       const distance = Math.hypot(dx, dy) || 1;
       const reach = Math.min(1, distance / FULL_REACH_AT) / distance;
       // Set directly: a render for every mouse move would be wasteful.
-      pupils.current.setAttribute(
-        "transform",
-        `translate(${dx * reach * REACH_X} ${dy * reach * REACH_Y})`,
-      );
+      const { style } = drawing.current;
+      style.setProperty("--look-x", `${dx * reach * REACH_X}px`);
+      style.setProperty("--look-y", `${dy * reach * REACH_Y}px`);
     };
-    const onMouseMove = (event: MouseEvent) =>
+    const onPointer = (event: MouseEvent) =>
       lookAt(event.clientX, event.clientY);
     const onFocusIn = (event: FocusEvent) => {
       const box = (event.target as Element).getBoundingClientRect();
       lookAt(box.left + box.width / 2, box.top + box.height / 2);
     };
 
-    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mousemove", onPointer);
+    window.addEventListener("pointerdown", onPointer);
     window.addEventListener("focusin", onFocusIn);
     return () => {
-      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mousemove", onPointer);
+      window.removeEventListener("pointerdown", onPointer);
       window.removeEventListener("focusin", onFocusIn);
     };
   }, []);
 
+  const blink = () =>
+    drawing.current
+      ?.querySelectorAll(".eye")
+      .forEach((eye) =>
+        playOnce(eye, [
+          { transform: "scaleY(0.08)", offset: 0.4, easing: EASE_OUT },
+        ]),
+      );
+
   return (
     <svg
       ref={drawing}
-      className={className}
+      className={`${className} ${closed ? "eyes--closed" : ""}`}
       viewBox="0 0 340 330"
       aria-hidden="true"
+      onClick={closed ? undefined : blink}
     >
-      {closed ? (
-        <g fill="none" stroke="#fff" strokeWidth="22" strokeLinecap="round">
-          <path d="M14 196c28 62 122 46 142-24" />
-          <path d="M178 158c28 62 122 46 142-24" />
+      {EYES.map(({ side, cx, cy }) => (
+        <g key={side} className={`eye eye--${side}`}>
+          <ellipse
+            cx={cx}
+            cy={cy}
+            rx="88"
+            ry="136"
+            transform={`rotate(-10 ${cx} ${cy})`}
+            fill="#fff"
+          />
+          <g className="eye-pupil">
+            <ellipse
+              cx={cx}
+              cy={cy}
+              rx="39"
+              ry="53"
+              transform={`rotate(-10 ${cx} ${cy})`}
+            />
+          </g>
         </g>
-      ) : (
-        <>
-          <g fill="#fff">
-            <ellipse cx="91" cy="184" rx="88" ry="136" transform="rotate(-10 91 184)" />
-            <ellipse cx="246" cy="142" rx="88" ry="136" transform="rotate(-10 246 142)" />
-          </g>
-          <g ref={pupils} transform="translate(-14 34)">
-            <ellipse cx="91" cy="184" rx="39" ry="53" transform="rotate(-10 91 184)" />
-            <ellipse cx="246" cy="142" rx="39" ry="53" transform="rotate(-10 246 142)" />
-          </g>
-        </>
-      )}
+      ))}
+      <g
+        className="eye-lashes"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="22"
+        strokeLinecap="round"
+      >
+        <path d="M14 196c28 62 122 46 142-24" />
+        <path d="M178 158c28 62 122 46 142-24" />
+      </g>
     </svg>
   );
 }

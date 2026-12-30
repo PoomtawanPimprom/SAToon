@@ -14,17 +14,15 @@ function EpisodeEyes({ state }: EpisodeEyesProps) {
       aria-label={LABELS[state]}
     >
       {state === "open" && (
-        <>
-          <g fill="#fff" stroke="#c2268a" strokeWidth="5">
-            <ellipse cx="22" cy="34" rx="19" ry="27" />
-            <ellipse cx="61" cy="32" rx="19" ry="27" />
-          </g>
+        <g>
+          <ellipse cx="22" cy="34" rx="19" ry="27" fill="#fff" stroke="#c2268a" strokeWidth="5" />
+          <ellipse cx="61" cy="32" rx="19" ry="27" fill="#fff" stroke="#c2268a" strokeWidth="5" />
           <ellipse cx="27" cy="40" rx="8" ry="11" />
           <ellipse cx="66" cy="38" rx="8" ry="11" />
-        </>
+        </g>
       )}
       {state === "half" && (
-        <>
+        <g>
           <path
             d="M4 34h36c0 14-8 25-18 25S4 48 4 34zM43 34h36c0 14-8 25-18 25S43 48 43 34z"
             fill="#fff"
@@ -33,7 +31,7 @@ function EpisodeEyes({ state }: EpisodeEyesProps) {
             strokeLinejoin="round"
           />
           <path d="M17 37h18c0 8-4 13-9 13s-9-5-9-13zM56 37h18c0 8-4 13-9 13s-9-5-9-13z" />
-        </>
+        </g>
       )}
       {state === "shut" && (
         <path
